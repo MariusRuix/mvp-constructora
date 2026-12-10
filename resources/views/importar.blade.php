@@ -8,6 +8,7 @@
        class="mt-4 inline-flex items-center gap-2 rounded-md border border-castelli-carbon bg-white px-4 py-2 text-sm font-medium text-castelli-carbon hover:bg-castelli-gris">
         <x-icono nombre="descargar" class="size-4" />Descargar el Excel de ejemplo
     </a>
+    <a href="{{ route('datos-ejemplo') }}" class="mt-4 ml-4 inline-block text-sm font-medium text-stone-900 underline underline-offset-4">De dónde sale cada columna</a>
 
     @if (session('conteo'))
         <div role="status" class="mt-6 max-w-2xl rounded-lg border border-emerald-600/30 bg-emerald-50 p-4 text-emerald-950">

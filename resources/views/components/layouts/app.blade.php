@@ -37,6 +37,7 @@
         @if (config('castelli.datos_ejemplo'))
             <p class="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
                 <strong>Datos de ejemplo.</strong> Las cifras son ilustrativas y no corresponden a obras reales.
+                <a href="{{ route('datos-ejemplo') }}" class="font-medium whitespace-nowrap underline underline-offset-4">Ver de dónde salen</a>
             </p>
         @endif
     </header>
