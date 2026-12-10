@@ -45,7 +45,7 @@
         <p class="text-sm text-stone-600">Montos sin IVA. Cada categoría se mide contra su propio presupuesto (100%). Las cifras exactas están en la tabla del Flujorama.</p>
         <div class="mt-4 rounded-lg border border-stone-200 bg-white p-4 sm:p-6">
             <ul aria-hidden="true" class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-stone-600">
-                <li class="flex items-center gap-1.5"><span class="h-2.5 w-3 rounded-sm bg-blue-300"></span>Contratado</li>
+                <li class="flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm bg-blue-300"></span>Contratado</li>
                 <li class="flex items-center gap-1.5"><span class="h-1.5 w-3 rounded-sm bg-blue-700"></span>Pagado</li>
                 <li class="flex items-center gap-1.5"><span class="h-2.5 w-3 rounded-sm bg-red-600"></span><x-icono nombre="alerta" class="size-3 text-red-700" />Sobre presupuesto</li>
                 <li class="flex items-center gap-1.5"><x-icono nombre="ok" class="size-3 text-emerald-700" />Dentro del presupuesto</li>
@@ -57,13 +57,13 @@
                     <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-2 sm:grid-cols-[13rem_minmax(0,1fr)_12rem]"
                         title="{{ $f['nombre'] }}: presupuesto {{ Formato::dinero($f['presupuesto']) }} · contratado {{ Formato::dinero($f['contratado']) }} · pagado {{ Formato::dinero($f['pagado']) }}">
                         <span class="sm:truncate sm:text-right">{{ $f['nombre'] }}</span>
-                        <span class="relative col-span-2 h-4 sm:order-none sm:col-span-1 order-last" aria-hidden="true">
+                        <span class="relative col-span-2 h-6 sm:order-none sm:col-span-1 order-last" aria-hidden="true">
                             @if ($f['contratado_pct'] !== null)
                                 <span class="absolute inset-y-0 left-0 rounded-e bg-blue-300 {{ $sobre ? 'rounded-e-none' : '' }}" style="width: {{ $ancho(min($f['contratado_pct'], 1)) }}"></span>
                                 @if ($sobre)
                                     <span class="absolute inset-y-0 rounded-e bg-red-600" style="left: calc({{ $ancho(1) }} + 2px); width: calc({{ $ancho($f['contratado_pct']) }} - {{ $ancho(1) }} - 2px)"></span>
                                 @endif
-                                <span class="absolute top-1 left-0 h-2 rounded-e bg-blue-700" style="width: {{ $ancho($f['pagado_pct']) }}"></span>
+                                <span class="absolute top-2 left-0 h-2 rounded-e bg-blue-700" style="width: {{ $ancho($f['pagado_pct']) }}"></span>
                                 <span class="absolute -inset-y-2 border-l-[1.5px] border-dashed border-stone-700" style="left: {{ $ancho(1) }}"></span>
                             @endif
                         </span>
