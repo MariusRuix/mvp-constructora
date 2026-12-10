@@ -1,8 +1,9 @@
 @php use App\Http\Controllers\ClientesController; $empresa = config('castelli.empresa'); @endphp
 <x-layouts.app :titulo="'Estado de cuenta · '.$cliente->nombre">
-    <a href="{{ route('clientes.index') }}" class="inline-flex items-center gap-1.5 text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline"><x-icono nombre="atras" />Clientes</a>
+    <a href="{{ route('clientes.index') }}" class="inline-flex items-center gap-1.5 text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline print:hidden"><x-icono nombre="atras" />Clientes</a>
 
-    <article class="mt-4 rounded-lg border border-stone-200 bg-white p-6">
+    <article class="mt-4 overflow-hidden rounded-lg border border-stone-200 bg-white p-6 pt-0 print:border-0 print:p-0">
+        <div class="-mx-6 mb-6 h-1.5 bg-linear-to-r from-castelli-naranja to-castelli-rojo print:mx-0" aria-hidden="true"></div>
         <header class="flex flex-wrap items-start justify-between gap-6 border-b border-stone-200 pb-6">
             <div>
                 <img src="{{ asset('img/logo-castelli.png') }}" alt="" width="489" height="126" class="mb-3 h-10 w-auto">
@@ -35,7 +36,7 @@
         <h2 id="titulo-movimientos" class="mt-8 text-base font-semibold">Actividad de la cuenta</h2>
         <div tabindex="0" role="region" aria-labelledby="titulo-movimientos" class="mt-3 overflow-x-auto rounded-lg border border-stone-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
             <table class="w-full text-sm">
-                <thead class="bg-stone-100 text-left text-xs font-medium uppercase tracking-wide text-stone-600">
+                <thead class="border-b-2 border-castelli-rojo bg-white text-left text-xs font-semibold uppercase tracking-wider text-castelli-carbon">
                     <tr>
                         <th scope="col" class="px-3 py-3">Fecha</th>
                         <th scope="col" class="px-3 py-3">Tipo</th>

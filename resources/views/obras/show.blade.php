@@ -1,3 +1,4 @@
+@use('App\Support\Formato')
 @php
     use App\Services\CalculosObra;
     $estiloEstatus = [
@@ -8,43 +9,25 @@
     ];
 @endphp
 <x-layouts.app :titulo="$obra->clave.' · Flujorama'">
-    <a href="{{ route('obras.index') }}" class="inline-flex items-center gap-1.5 text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline"><x-icono nombre="atras" />Obras</a>
-
-    <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight">{{ $obra->clave }} · {{ $obra->nombre }}</h1>
-            <p class="mt-1 text-sm text-stone-600">
+    <x-slot:banda>
+        <x-banda-resumen :titulo="$obra->clave.' · '.$obra->nombre" :cifras="[
+            ['Contrato total', Formato::dinero($r['contrato_total']), 'incluye '.Formato::dinero($r['odcs_cliente']).' en ODCs del cliente'],
+            ['Pagado', Formato::dinero($r['pagado']), Formato::pct($r['contratado'] > 0 ? $r['pagado'] / $r['contratado'] : 0, 0).' de lo contratado'],
+            ['Saldo por pagar', Formato::dinero($r['saldo']), 'ODCs pendientes: '.Formato::dinero($r['odcs_pendientes'])],
+            ['Utilidad proyectada', Formato::pct($r['utilidad_pct']), Formato::dinero($r['utilidad']).' · '.Formato::puntos($r['vs_meta']).' vs meta'],
+        ]">
+            <x-slot:antes>
+                <a href="{{ route('obras.index') }}" class="mb-2 inline-flex items-center gap-1.5 text-sm text-stone-300 underline-offset-4 hover:text-white hover:underline"><x-icono nombre="atras" />Obras</a>
+            </x-slot:antes>
+            <x-semaforo :estado="$r['semaforo']" class="mb-1.5" />
+            <p class="w-full text-sm text-stone-300">
                 {{ $obra->cliente->nombre }} · {{ $obra->inicio->format('d/m/Y') }} a {{ $obra->fin_estimado?->format('d/m/Y') ?? 'sin fecha' }}
                 · avance físico @pct($obra->avance_fisico, 0)
             </p>
-        </div>
-        <x-semaforo :estado="$r['semaforo']" class="mt-1" />
-    </div>
+        </x-banda-resumen>
+    </x-slot:banda>
 
-    <dl class="mt-6 grid divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-        <div class="p-5">
-            <dt class="text-sm text-stone-600">Contrato total</dt>
-            <dd class="mt-1 text-2xl font-semibold tabular-nums">@dinero($r['contrato_total'])</dd>
-            <dd class="text-xs text-stone-600">incluye @dinero($r['odcs_cliente']) en ODCs del cliente</dd>
-        </div>
-        <div class="p-5">
-            <dt class="text-sm text-stone-600">Pagado</dt>
-            <dd class="mt-1 text-2xl font-semibold tabular-nums">@dinero($r['pagado'])</dd>
-            <dd class="text-xs text-stone-600">@pct($r['contratado'] > 0 ? $r['pagado'] / $r['contratado'] : 0, 0) de lo contratado</dd>
-        </div>
-        <div class="p-5">
-            <dt class="text-sm text-stone-600">Saldo por pagar</dt>
-            <dd class="mt-1 text-2xl font-semibold tabular-nums">@dinero($r['saldo'])</dd>
-            <dd class="text-xs text-stone-600">ODCs pendientes: @dinero($r['odcs_pendientes'])</dd>
-        </div>
-        <div class="p-5">
-            <dt class="text-sm text-stone-600">Utilidad proyectada</dt>
-            <dd class="mt-1 text-2xl font-semibold tabular-nums">@pct($r['utilidad_pct'])</dd>
-            <dd class="text-xs text-stone-600">@dinero($r['utilidad']) · <span class="whitespace-nowrap">@puntos($r['vs_meta']) vs meta</span></dd>
-        </div>
-    </dl>
-
-    <section class="mt-10" aria-labelledby="titulo-grafica">
+    <section aria-labelledby="titulo-grafica">
         <h2 id="titulo-grafica" class="text-lg font-semibold">Presupuesto, contratado y pagado por categoría</h2>
         <p class="text-sm text-stone-600">Montos sin IVA. Las cifras exactas están en la tabla del Flujorama.</p>
         <div class="mt-4 rounded-lg border border-stone-200 bg-white p-4">
@@ -65,7 +48,7 @@
                     <li>
                         <a href="{{ route('obras.show', $valor ? [$obra, 'estatus' => $valor] : $obra) }}#flujorama"
                            @if ($filtro === $valor) aria-current="page" @endif
-                           class="inline-block rounded-full border border-stone-300 bg-white px-3 py-1.5 text-stone-700 hover:border-stone-500 aria-[current=page]:border-stone-900 aria-[current=page]:bg-stone-900 aria-[current=page]:text-white">
+                           class="inline-block rounded-full border border-stone-300 bg-white px-3 py-1.5 text-stone-700 hover:border-stone-500 aria-[current=page]:border-castelli-carbon aria-[current=page]:bg-castelli-carbon aria-[current=page]:text-white">
                             {{ $etiqueta }} <span class="tabular-nums opacity-75">({{ $n }})</span>
                         </a>
                     </li>
@@ -76,15 +59,15 @@
         <div tabindex="0" role="region" aria-labelledby="caption-flujorama" class="mt-4 max-h-[70vh] overflow-auto rounded-lg border border-stone-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
             <table class="w-full border-separate border-spacing-0 text-sm">
                 <caption id="caption-flujorama" class="sr-only">Tabla del Flujorama de {{ $obra->clave }}{{ $filtro ? ", partidas con estatus $filtro" : '' }}, agrupado por categoría</caption>
-                <thead class="sticky top-0 z-10 bg-stone-100 text-left text-xs font-medium uppercase tracking-wide text-stone-600">
+                <thead class="sticky top-0 z-10 bg-white text-left text-xs font-semibold uppercase tracking-wider text-castelli-carbon">
                     <tr>
-                        <th scope="col" class="sticky left-0 border-b border-stone-200 bg-stone-100 px-4 py-3">Proveedor / razón social</th>
-                        <th scope="col" class="border-b border-stone-200 px-4 py-3">Concepto</th>
-                        <th scope="col" class="border-b border-stone-200 px-4 py-3 text-right">Presupuesto</th>
-                        <th scope="col" class="border-b border-stone-200 px-4 py-3 text-right">Contratado</th>
-                        <th scope="col" class="border-b border-stone-200 px-4 py-3 text-right">Pagado</th>
-                        <th scope="col" class="border-b border-stone-200 px-4 py-3 text-right">Saldo</th>
-                        <th scope="col" class="border-b border-stone-200 px-4 py-3">Estatus</th>
+                        <th scope="col" class="sticky left-0 border-b-2 border-castelli-rojo bg-white px-4 py-3">Proveedor / razón social</th>
+                        <th scope="col" class="border-b-2 border-castelli-rojo px-4 py-3">Concepto</th>
+                        <th scope="col" class="border-b-2 border-castelli-rojo px-4 py-3 text-right">Presupuesto</th>
+                        <th scope="col" class="border-b-2 border-castelli-rojo px-4 py-3 text-right">Contratado</th>
+                        <th scope="col" class="border-b-2 border-castelli-rojo px-4 py-3 text-right">Pagado</th>
+                        <th scope="col" class="border-b-2 border-castelli-rojo px-4 py-3 text-right">Saldo</th>
+                        <th scope="col" class="border-b-2 border-castelli-rojo px-4 py-3">Estatus</th>
                     </tr>
                 </thead>
                 @forelse ($grupos as $categoria => $partidas)
@@ -150,7 +133,7 @@
             <div tabindex="0" role="region" aria-labelledby="caption-odcs" class="mt-4 overflow-x-auto rounded-lg border border-stone-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
                 <table class="w-full text-sm">
                     <caption id="caption-odcs" class="sr-only">Tabla de órdenes de cambio de {{ $obra->clave }}</caption>
-                    <thead class="bg-stone-100 text-left text-xs font-medium uppercase tracking-wide text-stone-600">
+                    <thead class="border-b-2 border-castelli-rojo bg-white text-left text-xs font-semibold uppercase tracking-wider text-castelli-carbon">
                         <tr>
                             <th scope="col" class="px-4 py-3">Folio</th>
                             <th scope="col" class="px-4 py-3">Fecha</th>

@@ -1,23 +1,30 @@
+@use('App\Support\Formato')
 <x-layouts.app titulo="Obras">
-    <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 class="text-2xl font-semibold tracking-tight">Obras</h1>
-        <p class="text-sm text-stone-600">Montos sin IVA · utilidad meta @pct(config('castelli.utilidad_meta'), 2)</p>
-    </div>
+    <x-slot:banda>
+        <x-banda-resumen titulo="Obras" :cifras="$obras->isEmpty() ? [] : [
+            ['Contrato total del grupo', Formato::dinero($total['contrato_total'])],
+            ['Pagado', Formato::dinero($total['pagado']), 'Saldo por pagar '.Formato::dinero($total['saldo'])],
+            ['Utilidad proyectada', Formato::pct($total['utilidad_pct']), Formato::puntos($total['vs_meta']).' vs meta'],
+            ['Obras abajo de la meta', $obras->where('r.semaforo', 'rojo')->count().' de '.$obras->count()],
+        ]">
+            <p class="text-sm text-stone-300">Montos sin IVA · utilidad meta @pct(config('castelli.utilidad_meta'), 2)</p>
+        </x-banda-resumen>
+    </x-slot:banda>
 
     @if ($obras->isEmpty())
-        <p class="mt-6 text-stone-600">
+        <p class="text-stone-600">
             Todavía no hay obras cargadas.
             @if (Route::has('importar'))
                 <a href="{{ route('importar') }}" class="font-medium text-stone-900 underline underline-offset-4">Importa el Excel</a> para verlas aquí.
             @endif
         </p>
     @else
-        <div tabindex="0" role="region" aria-labelledby="tabla-obras" class="mt-6 overflow-x-auto rounded-lg border border-stone-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
+        <div tabindex="0" role="region" aria-labelledby="tabla-obras" class="overflow-x-auto rounded-lg border border-stone-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
             <table class="w-full text-sm">
                 <caption id="tabla-obras" class="sr-only">Resumen de obras: contrato, pagos y utilidad proyectada</caption>
-                <thead class="bg-stone-100 text-left text-xs font-medium uppercase tracking-wide text-stone-600">
+                <thead class="border-b-2 border-castelli-rojo bg-white text-left text-xs font-semibold uppercase tracking-wider text-castelli-carbon">
                     <tr>
-                        <th scope="col" class="sticky left-0 bg-stone-100 px-4 py-3">Obra</th>
+                        <th scope="col" class="sticky left-0 bg-white px-4 py-3">Obra</th>
                         <th scope="col" class="px-4 py-3 text-right">Avance</th>
                         <th scope="col" class="px-4 py-3 text-right">Contrato total</th>
                         <th scope="col" class="px-4 py-3 text-right">Pagado</th>
@@ -29,14 +36,19 @@
                 </thead>
                 <tbody class="divide-y divide-stone-200 tabular-nums">
                     @foreach ($obras as ['obra' => $obra, 'r' => $r])
-                        <tr>
-                            <th scope="row" class="sticky left-0 min-w-56 bg-white px-4 py-3 text-left font-normal">
+                        <tr class="group hover:bg-stone-50">
+                            <th scope="row" class="sticky left-0 min-w-56 bg-white group-hover:bg-stone-50 px-4 py-3 text-left font-normal">
                                 <a href="{{ route('obras.show', $obra) }}" class="font-medium text-stone-900 underline-offset-4 hover:underline">
                                     {{ $obra->clave }} · {{ $obra->nombre }}
                                 </a>
                                 <span class="block text-xs text-stone-500">{{ $obra->cliente->nombre }}</span>
                             </th>
-                            <td class="px-4 py-3 text-right">@pct($obra->avance_fisico, 0)</td>
+                            <td class="px-4 py-3 text-right">
+                                @pct($obra->avance_fisico, 0)
+                                <span class="mt-1.5 ml-auto block h-1 w-16 overflow-hidden rounded-full bg-stone-200" aria-hidden="true">
+                                    <span class="block h-full bg-castelli-carbon" style="width: {{ min(100, max(0, $obra->avance_fisico * 100)) }}%"></span>
+                                </span>
+                            </td>
                             <td class="px-4 py-3 text-right">@dinero($r['contrato_total'])</td>
                             <td class="px-4 py-3 text-right">@dinero($r['pagado'])</td>
                             <td class="px-4 py-3 text-right">@dinero($r['saldo'])</td>

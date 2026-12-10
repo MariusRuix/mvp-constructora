@@ -1,11 +1,11 @@
 <x-layouts.app titulo="Importar datos">
-    <h1 class="text-2xl font-semibold tracking-tight">Importar datos</h1>
+    <h1 class="text-3xl font-semibold tracking-tight">Importar datos</h1>
     <p class="mt-2 max-w-2xl text-stone-600">
         Sube un Excel con el formato de <span class="font-medium">Datos de ejemplo Flujorama.xlsx</span>.
         Se reemplazan todas las obras, partidas, órdenes de cambio, clientes y movimientos. Si el archivo tiene un error, no se cambia nada.
     </p>
     <a href="{{ route('importar.ejemplo') }}" download
-       class="mt-4 inline-flex items-center gap-2 rounded-md border border-stone-500 bg-white px-4 py-2 text-sm font-medium text-stone-900 hover:bg-stone-100">
+       class="mt-4 inline-flex items-center gap-2 rounded-md border border-castelli-carbon bg-white px-4 py-2 text-sm font-medium text-castelli-carbon hover:bg-castelli-gris">
         <x-icono nombre="descargar" class="size-4" />Descargar el Excel de ejemplo
     </a>
 

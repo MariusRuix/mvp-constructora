@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Archivo con eje de ancho: títulos y cifras semicondensados, con tono de rotulación de obra. */
+@import '@fontsource-variable/archivo/wdth.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -6,11 +8,14 @@
 @source "../**/*.js";
 
 @theme {
-    /* Fuente del sistema: herramienta de trabajo, sin descargas (Segoe UI en Windows, SF en Mac). */
+    /* Fuente del sistema para texto corrido (Segoe UI en Windows, SF en Mac); Archivo para títulos y cifras. */
     --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
 
     /* Identidad de Grupo Castelli (logotipo y grupocastelli.com). El rojo es el único que lleva texto blanco (6:1). */
+    --color-castelli-negro: #0a0a0a;
     --color-castelli-carbon: #3c3c3c;
+    --color-castelli-gris: #f1f1f1;
     --color-castelli-naranja: #e94422;
     --color-castelli-rojo: #be1620;
     --color-castelli-rojo-oscuro: #9b111a;
@@ -19,6 +24,11 @@
 @layer base {
     html {
         accent-color: var(--color-castelli-rojo);
+    }
+
+    h1, h2 {
+        font-family: var(--font-display);
+        font-stretch: semi-condensed;
     }
 
     ::selection {
@@ -30,5 +40,10 @@
         outline: 2px solid var(--color-stone-900);
         outline-offset: 2px;
         border-radius: 2px;
+    }
+
+    /* Sobre el negro y el carbón el anillo oscuro no se ve. */
+    .superficie-oscura :focus-visible {
+        outline-color: var(--color-white);
     }
 }
