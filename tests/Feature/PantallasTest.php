@@ -1,0 +1,72 @@
+<?php
+
+use App\Models\Cliente;
+use App\Services\ImportadorExcel;
+
+function cargarEjemplo(): void
+{
+    app(ImportadorExcel::class)->importar(base_path('datos-ejemplo/Datos de ejemplo Flujorama.xlsx'));
+}
+
+it('muestra un aviso en Obras cuando no hay datos', function () {
+    $this->get('/')->assertOk()->assertSee('Todavía no hay obras cargadas.');
+});
+
+it('lista las obras con sus totales y semáforo', function () {
+    cargarEjemplo();
+
+    $this->get('/')->assertOk()
+        ->assertSeeInOrder(['OB-01 · Residencial Los Remedios', '$30,050,000', '$24,044,000', '$886,992', '3.0%', 'Abajo de la meta'])
+        ->assertSee(route('obras.show', 'OB-01'))
+        ->assertSeeInOrder(['Total del grupo', '$91,200,000', '$4,560,829', '5.0%']);
+});
+
+it('muestra el Flujorama de una obra con el bloque de totales de la plantilla', function () {
+    cargarEjemplo();
+
+    $this->get(route('obras.show', 'OB-01'))->assertOk()
+        ->assertSeeInOrder(['Obra negra', 'JOSÉ MANUEL GARCÍA MONDRAGÓN', 'EXCAVACIONES', 'Subtotal Obra negra'])
+        ->assertSeeInOrder(['Subtotal (costo proyectado)', 'Indirecto 3%', 'Total gasto', 'Contrato total', '$30,050,000', 'Utilidad proyectada', '$886,992'])
+        ->assertSeeInOrder(['ODC-01-004', 'Pendiente'])
+        ->assertSee('data-grafica-categorias', false);
+});
+
+it('filtra las partidas sobre presupuesto (2 clics desde inicio)', function () {
+    cargarEjemplo();
+
+    $respuesta = $this->get(route('obras.show', ['OB-01', 'estatus' => 'Sobre presupuesto']))->assertOk()
+        ->assertSee('Sobre presupuesto <span class="tabular-nums opacity-75">(4)</span>', false)
+        ->assertSee('OBRA CIVIL ESTRUCTURA')
+        ->assertSee('INSTALACIONES ELECTRICAS')
+        ->assertDontSee('CANDIANI COUSINE');
+
+    expect(substr_count($respuesta->getContent(), '>Sobre presupuesto</span>'))->toBe(4);
+});
+
+it('ignora un filtro de estatus desconocido y responde 404 si la obra no existe', function () {
+    cargarEjemplo();
+
+    $this->get(route('obras.show', ['OB-01', 'estatus' => 'otra cosa']))->assertOk()->assertSee('CANDIANI COUSINE');
+    $this->get('/obras/OB-99')->assertNotFound();
+});
+
+it('lista los clientes con saldos como la hoja Clientes del Excel', function () {
+    cargarEjemplo();
+
+    $this->get(route('clientes.index'))->assertOk()
+        ->assertSeeInOrder(['Desarrollos Lomas Verdes', '$29,963,264', '$28,044,856', '$1,918,408', '94%', '2 días'])
+        ->assertSeeInOrder(['Familia Ortega Ruiz', '$6,937,728', '$3,468,864', '$3,468,864', '50%', '56 días'])
+        ->assertSeeInOrder(['Inmobiliaria Bosques del Valle', '$29,449,500', '$26,965,940', '$2,483,560', '92%', '33 días'])
+        ->assertSee('saldos al 30/11/2026');
+});
+
+it('muestra el estado de cuenta con la nota de crédito restando al saldo', function () {
+    cargarEjemplo();
+    $cliente = Cliente::where('nombre', 'like', 'Inmobiliaria%')->first();
+
+    $this->get(route('clientes.show', $cliente))->assertOk()
+        ->assertSeeInOrder(['Distribuidora Castelli, S.A. de C.V.', 'DCA100713MS6', 'Estado de cuenta', 'Al 30/11/2026'])
+        ->assertSeeInOrder(['NC-01001', 'Bonificación por retraso', '−$120,000', '−$19,200', '−$139,200'])
+        ->assertSeeInOrder(['F-01016', '$1,311,380', '—', '$0', '$1,311,380', '2 días'])
+        ->assertSeeInOrder(['Totales', '$29,449,500', '$26,965,940', '$2,483,560']);
+});
