@@ -45,8 +45,8 @@
                             </th>
                             <td class="px-4 py-3 text-right">
                                 @pct($obra->avance_fisico, 0)
-                                <span class="mt-1.5 ml-auto block h-1 w-16 overflow-hidden rounded-full bg-stone-200" aria-hidden="true">
-                                    <span class="block h-full bg-castelli-carbon" style="width: {{ min(100, max(0, $obra->avance_fisico * 100)) }}%"></span>
+                                <span class="mt-1.5 ml-auto block h-1 w-16 overflow-hidden rounded-full bg-blue-100" aria-hidden="true">
+                                    <span class="block h-full bg-blue-700" style="width: {{ min(100, max(0, $obra->avance_fisico * 100)) }}%"></span>
                                 </span>
                             </td>
                             <td class="px-4 py-3 text-right">@dinero($r['contrato_total'])</td>
