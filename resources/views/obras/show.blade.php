@@ -27,14 +27,59 @@
         </x-banda-resumen>
     </x-slot:banda>
 
+    @php
+        // Cada categoría contra su propio presupuesto (1 = 100 %), de mayor a menor desviación.
+        $filas = collect($categorias)
+            ->map(fn ($v, $nombre) => $v + [
+                'nombre' => $nombre,
+                'contratado_pct' => $v['presupuesto'] > 0 ? $v['contratado'] / $v['presupuesto'] : null,
+                'pagado_pct' => $v['presupuesto'] > 0 ? $v['pagado'] / $v['presupuesto'] : null,
+            ])
+            ->sortByDesc(fn ($f) => $f['contratado_pct'] ?? INF)->values();
+        // Escala de 110 % a 150 %; lo que pase de ahí se recorta en la barra, la cifra sigue completa.
+        $tope = max(1.1, min(1.5, $filas->max('contratado_pct') + 0.05));
+        $ancho = fn (float $pct) => round(min($pct, $tope) / $tope * 100, 2).'%';
+    @endphp
     <section aria-labelledby="titulo-grafica">
-        <h2 id="titulo-grafica" class="text-lg font-semibold">Presupuesto, contratado y pagado por categoría</h2>
-        <p class="text-sm text-stone-600">Montos sin IVA. Las cifras exactas están en la tabla del Flujorama.</p>
-        <div class="mt-4 rounded-lg border border-stone-200 bg-white p-4">
-            <div class="relative h-[26rem]">
-                <canvas role="img" aria-label="Gráfica de barras con presupuesto, contratado y pagado de cada categoría. Los mismos datos están en la tabla del Flujorama."
-                        data-grafica-categorias='@json($categorias)'></canvas>
-            </div>
+        <h2 id="titulo-grafica" class="text-lg font-semibold">Contratado y pagado contra el presupuesto, por categoría</h2>
+        <p class="text-sm text-stone-600">Montos sin IVA. Cada categoría se mide contra su propio presupuesto (100%). Las cifras exactas están en la tabla del Flujorama.</p>
+        <div class="mt-4 rounded-lg border border-stone-200 bg-white p-4 sm:p-6">
+            <ul aria-hidden="true" class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-stone-600">
+                <li class="flex items-center gap-1.5"><span class="h-2.5 w-3 rounded-sm bg-stone-400"></span>Contratado</li>
+                <li class="flex items-center gap-1.5"><span class="h-1 w-3 rounded-sm bg-castelli-carbon"></span>Pagado</li>
+                <li class="flex items-center gap-1.5"><span class="h-2.5 w-3 rounded-sm bg-red-600"></span><x-icono nombre="alerta" class="size-3 text-red-700" />Sobre presupuesto</li>
+                <li class="flex items-center gap-1.5"><span class="w-3.5 border-t-[1.5px] border-dashed border-stone-500"></span>Presupuesto (100%)</li>
+            </ul>
+            <ul class="mt-4 text-sm">
+                @foreach ($filas as $f)
+                    @php $sobre = $f['contratado_pct'] !== null && $f['contratado_pct'] > 1.0005; $diferencia = $f['contratado'] - $f['presupuesto']; @endphp
+                    <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-2 sm:grid-cols-[13rem_minmax(0,1fr)_12rem]"
+                        title="{{ $f['nombre'] }}: presupuesto {{ Formato::dinero($f['presupuesto']) }} · contratado {{ Formato::dinero($f['contratado']) }} · pagado {{ Formato::dinero($f['pagado']) }}">
+                        <span class="sm:truncate sm:text-right">{{ $f['nombre'] }}</span>
+                        <span class="relative col-span-2 h-4 sm:order-none sm:col-span-1 order-last" aria-hidden="true">
+                            @if ($f['contratado_pct'] !== null)
+                                <span class="absolute inset-y-0 left-0 rounded-e bg-stone-400 {{ $sobre ? 'rounded-e-none' : '' }}" style="width: {{ $ancho(min($f['contratado_pct'], 1)) }}"></span>
+                                @if ($sobre)
+                                    <span class="absolute inset-y-0 rounded-e bg-red-600" style="left: calc({{ $ancho(1) }} + 2px); width: calc({{ $ancho($f['contratado_pct']) }} - {{ $ancho(1) }} - 2px)"></span>
+                                @endif
+                                <span class="absolute top-1.5 left-0 h-1 rounded-e bg-castelli-carbon" style="width: {{ $ancho($f['pagado_pct']) }}"></span>
+                                <span class="absolute -inset-y-2 border-l-[1.5px] border-dashed border-stone-500" style="left: {{ $ancho(1) }}"></span>
+                            @endif
+                        </span>
+                        <span class="text-right tabular-nums whitespace-nowrap">
+                            @if ($f['contratado_pct'] === null)
+                                <span class="text-stone-600">Sin presupuesto · @dinero($f['contratado'])</span>
+                            @else
+                                @if ($sobre)<x-icono nombre="alerta" class="mr-0.5 inline size-3.5 align-[-2px] text-red-700" /><span class="sr-only">Sobre presupuesto: </span>@endif
+                                <span class="font-medium">@pct($f['contratado_pct'])</span>
+                                <span class="sr-only">contratado,</span>
+                                <span class="text-stone-600">{{ $diferencia > 0.5 ? '+' : '' }}@dinero($diferencia)</span>
+                                <span class="block text-xs text-stone-600">pagado @pct($f['pagado_pct'], 0)</span>
+                            @endif
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
         </div>
     </section>
 

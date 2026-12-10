@@ -28,7 +28,7 @@ it('muestra el Flujorama de una obra con el bloque de totales de la plantilla', 
         ->assertSeeInOrder(['Obra negra', 'JOSÉ MANUEL GARCÍA MONDRAGÓN', 'EXCAVACIONES', 'Subtotal Obra negra'])
         ->assertSeeInOrder(['Subtotal (costo proyectado)', 'Indirecto 3%', 'Total gasto', 'Contrato total', '$30,050,000', 'Utilidad proyectada', '$886,992'])
         ->assertSeeInOrder(['ODC-01-004', 'Pendiente'])
-        ->assertSee('data-grafica-categorias', false);
+        ->assertSeeInOrder(['Indirectos de obra', '104.4%', '+$119,900', 'pagado 85%', 'Acabados']);
 });
 
 it('filtra las partidas sobre presupuesto (2 clics desde inicio)', function () {
