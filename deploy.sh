@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Corre en el servidor de Hostinger; lo llama GitHub Actions por SSH.
 # Uso: ./deploy.sh [rama]   (por omisión master)
-# No toca .env, database/database.sqlite, vendor ni public/build: están fuera de git.
+# No toca .env, database/database.sqlite ni vendor: están fuera de git.
 set -euo pipefail
+# En Hostinger el "php" de la terminal es 7.4 aunque hPanel diga 8.3; esto fuerza 8.3 (también para composer).
+export PATH="/opt/alt/php83/usr/bin:$PATH"
 cd "$(dirname "$0")"
 RAMA="${1:-master}"
 
