@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+@theme {
+    /* Fuente del sistema: herramienta de trabajo, sin descargas (Segoe UI en Windows, SF en Mac). */
+    --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+    html {
+        accent-color: var(--color-stone-900);
+    }
+
+    ::selection {
+        background-color: var(--color-amber-200);
+        color: var(--color-stone-950);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-stone-900);
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+}
