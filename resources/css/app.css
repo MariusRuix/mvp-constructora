@@ -8,15 +8,21 @@
 @theme {
     /* Fuente del sistema: herramienta de trabajo, sin descargas (Segoe UI en Windows, SF en Mac). */
     --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+    /* Identidad de Grupo Castelli (logotipo y grupocastelli.com). El rojo es el único que lleva texto blanco (6:1). */
+    --color-castelli-carbon: #3c3c3c;
+    --color-castelli-naranja: #e94422;
+    --color-castelli-rojo: #be1620;
+    --color-castelli-rojo-oscuro: #9b111a;
 }
 
 @layer base {
     html {
-        accent-color: var(--color-stone-900);
+        accent-color: var(--color-castelli-rojo);
     }
 
     ::selection {
-        background-color: var(--color-amber-200);
+        background-color: color-mix(in oklab, var(--color-castelli-naranja) 25%, white);
         color: var(--color-stone-950);
     }
 

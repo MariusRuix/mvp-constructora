@@ -29,12 +29,12 @@
             <input type="file" id="archivo" name="archivo" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required
                    aria-describedby="archivo-ayuda @error('archivo') archivo-error @enderror"
                    @error('archivo') aria-invalid="true" autofocus @enderror
-                   class="mt-2 block w-full rounded-md border border-stone-500 p-2 text-base file:mr-4 file:rounded file:border-0 file:bg-stone-900 file:px-4 file:py-2 file:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
+                   class="mt-2 block w-full rounded-md border border-stone-500 p-2 text-base file:mr-4 file:rounded file:border-0 file:bg-castelli-carbon file:px-4 file:py-2 file:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
             @error('archivo')
                 <p id="archivo-error" role="alert" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-800"><x-icono nombre="error" class="mt-0.5" />{{ $message }}</p>
             @enderror
         </div>
-        <button type="submit" class="mt-6 rounded-md bg-stone-900 px-5 py-3 font-medium text-white hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
+        <button type="submit" class="mt-6 rounded-md bg-castelli-rojo px-5 py-3 font-medium text-white hover:bg-castelli-rojo-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
             Importar y reemplazar datos
         </button>
     </form>

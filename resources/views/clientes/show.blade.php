@@ -5,6 +5,7 @@
     <article class="mt-4 rounded-lg border border-stone-200 bg-white p-6">
         <header class="flex flex-wrap items-start justify-between gap-6 border-b border-stone-200 pb-6">
             <div>
+                <img src="{{ asset('img/logo-castelli.png') }}" alt="" width="489" height="126" class="mb-3 h-10 w-auto">
                 <p class="text-sm font-semibold">{{ $empresa['nombre'] }}</p>
                 <p class="text-xs text-stone-600">RFC {{ $empresa['rfc'] }}</p>
                 <p class="max-w-md text-xs text-stone-600">{{ $empresa['domicilio'] }}</p>
