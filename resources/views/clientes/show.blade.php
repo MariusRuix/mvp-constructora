@@ -1,4 +1,10 @@
-@php use App\Http\Controllers\ClientesController; $empresa = config('castelli.empresa'); @endphp
+@php
+    use App\Http\Controllers\ClientesController;
+    // Membrete de la empresa del cliente; sin empresa, el de config. Lo que falte se omite: nunca se toma de otra empresa.
+    $empresa = $cliente->empresa
+        ? ['nombre' => $cliente->empresa->razon_social ?: $cliente->empresa->nombre, 'rfc' => $cliente->empresa->rfc, 'domicilio' => $cliente->empresa->domicilio]
+        : config('castelli.empresa');
+@endphp
 <x-layouts.app :titulo="'Estado de cuenta · '.$cliente->nombre">
     <a href="{{ route('clientes.index') }}" class="inline-flex items-center gap-1.5 text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline print:hidden"><x-icono nombre="atras" />Clientes</a>
 
@@ -8,8 +14,8 @@
             <div>
                 <img src="{{ asset('img/logo-castelli.png') }}" alt="" width="489" height="126" class="mb-3 h-10 w-auto">
                 <p class="text-sm font-semibold">{{ $empresa['nombre'] }}</p>
-                <p class="text-xs text-stone-600">RFC {{ $empresa['rfc'] }}</p>
-                <p class="max-w-md text-xs text-stone-600">{{ $empresa['domicilio'] }}</p>
+                @if ($empresa['rfc'])<p class="text-xs text-stone-600">RFC {{ $empresa['rfc'] }}</p>@endif
+                @if ($empresa['domicilio'])<p class="max-w-md text-xs text-stone-600">{{ $empresa['domicilio'] }}</p>@endif
             </div>
             <div class="text-right">
                 <h1 class="text-xl font-semibold tracking-tight">Estado de cuenta</h1>

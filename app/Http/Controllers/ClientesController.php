@@ -3,37 +3,45 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cliente;
+use App\Models\Empresa;
 use App\Models\MovimientoCliente;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class ClientesController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $corte = self::fechaCorte();
-        $clientes = Cliente::with('obras', 'movimientos')->orderBy('nombre')->get()
-            ->map(fn (Cliente $c) => ['cliente' => $c, 'r' => $this->resumen($c, $corte)]);
+        $empresa = Empresa::find($request->query('empresa'));
+        $clientes = Cliente::with('obras', 'movimientos.obra', 'movimientos.cliente')->orderBy('nombre')->get()
+            ->map(function (Cliente $c) use ($corte, $empresa) {
+                $movimientos = $empresa ? $c->movimientos->filter(fn ($m) => $m->empresaId() === $empresa->id) : $c->movimientos;
 
-        return view('clientes.index', ['clientes' => $clientes, 'corte' => $corte]);
+                return ['cliente' => $c, 'r' => $this->resumen($movimientos, $corte), 'n' => $movimientos->count()];
+            })
+            ->when($empresa, fn ($c) => $c->where('n', '>', 0)->values());
+
+        return view('clientes.index', ['clientes' => $clientes, 'corte' => $corte, 'empresa' => $empresa]);
     }
 
     public function show(Cliente $cliente)
     {
         $corte = self::fechaCorte();
-        $cliente->load('obras', 'movimientos.obra');
+        $cliente->load('obras', 'movimientos.obra', 'empresa');
 
         return view('clientes.show', [
             'cliente' => $cliente,
-            'r' => $this->resumen($cliente, $corte),
+            'r' => $this->resumen($cliente->movimientos, $corte),
             'corte' => $corte,
         ]);
     }
 
     /** Totales con IVA, como el estado de cuenta actual. */
-    private function resumen(Cliente $cliente, Carbon $corte): array
+    private function resumen(Collection $m, Carbon $corte): array
     {
-        $m = $cliente->movimientos;
         $facturado = $m->sum(fn ($x) => $x->importe + $x->iva);
         $pagado = $m->sum('pago');
 

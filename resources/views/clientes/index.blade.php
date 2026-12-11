@@ -2,11 +2,16 @@
 <x-layouts.app titulo="Clientes">
     @php $facturado = $clientes->sum('r.facturado'); $cobrado = $clientes->sum('r.pagado'); @endphp
     <x-slot:banda>
-        <x-banda-resumen titulo="Clientes" :cifras="$clientes->isEmpty() ? [] : [
+        <x-banda-resumen :titulo="$empresa ? 'Clientes · '.$empresa->nombre : 'Clientes'" :cifras="$clientes->isEmpty() ? [] : [
             ['Facturado', Formato::dinero($facturado)],
             ['Cobrado', Formato::dinero($cobrado), Formato::pct($facturado > 0 ? $cobrado / $facturado : 0, 0).' de lo facturado'],
             ['Saldo insoluto', Formato::dinero($clientes->sum('r.saldo'))],
         ]">
+            @if ($empresa)
+                <x-slot:antes>
+                    <a href="{{ route('clientes.index') }}" class="mb-2 inline-flex items-center gap-1.5 text-sm text-stone-300 underline-offset-4 hover:text-white hover:underline"><x-icono nombre="atras" />Todos los clientes</a>
+                </x-slot:antes>
+            @endif
             <p class="text-sm text-stone-300">Montos con IVA · saldos al {{ $corte->format('d/m/Y') }}</p>
         </x-banda-resumen>
     </x-slot:banda>

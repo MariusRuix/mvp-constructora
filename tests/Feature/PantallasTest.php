@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Cliente;
+use App\Models\Empresa;
 use App\Services\ImportadorExcel;
 
 function cargarEjemplo(): void
@@ -82,4 +83,58 @@ it('muestra el estado de cuenta con la nota de crédito restando al saldo', func
         ->assertSeeInOrder(['NC-01001', 'Bonificación por retraso', '−$120,000', '−$19,200', '−$139,200'])
         ->assertSeeInOrder(['F-01016', '$1,311,380', '—', '$0', '$1,311,380', '2 días desde factura'])
         ->assertSeeInOrder(['Totales', '$29,449,500', '$26,965,940', '$2,483,560']);
+});
+
+it('desglosa el resumen por empresa y la suma cuadra con el grupo', function () {
+    cargarEjemplo();
+
+    $this->get('/')->assertOk()
+        ->assertSeeInOrder(['Por empresa', 'Cobranza', 'Obras', 'Empresa', 'Facturado'])
+        ->assertSeeInOrder(['Distribuidora Castelli', '1 obra', '$25,387,500', '$23,246,500', '$2,141,000', '$30,050,000', '$24,044,000', '3.0%', 'Abajo de la meta'])
+        ->assertSeeInOrder(['Notabilia', '2 obras', '$31,811,200', '$27,167,000', '$4,644,200', '$61,150,000', '$21,936,900', '6.0%', 'Cerca de la meta'])
+        ->assertSeeInOrder(['Total del grupo', '$57,198,700', '$50,413,500', '$6,785,200', '$91,200,000', '$45,980,900', '5.0%']);
+});
+
+it('baja a las obras de una empresa en un clic, con su propio resumen', function () {
+    cargarEjemplo();
+    $notabilia = Empresa::firstWhere('nombre', 'Notabilia');
+
+    $this->get('/')->assertSee(route('obras.index', ['empresa' => $notabilia->id]));
+
+    $this->get(route('obras.index', ['empresa' => $notabilia->id]))->assertOk()
+        ->assertSeeInOrder(['Todo el grupo', 'Notabilia', 'Cobranza', route('clientes.index', ['empresa' => $notabilia->id])])
+        ->assertSeeInOrder(['Facturado', '$31,811,200', 'Contrato total', '$61,150,000', '0 de 2 obras abajo de la meta'])
+        ->assertSeeInOrder(['Detalle por obra · Notabilia', 'OB-02', 'OB-03', 'Total Notabilia'])
+        ->assertDontSee('OB-01 · Residencial Los Remedios');
+});
+
+it('ignora una empresa que no existe y muestra todo el grupo', function () {
+    cargarEjemplo();
+
+    $this->get('/?empresa=999')->assertOk()->assertSee('Resumen del grupo')->assertSee('OB-01 · Residencial Los Remedios');
+});
+
+it('filtra los clientes por empresa', function () {
+    cargarEjemplo();
+    $notabilia = Empresa::firstWhere('nombre', 'Notabilia');
+
+    $this->get(route('clientes.index', ['empresa' => $notabilia->id]))->assertOk()
+        ->assertSeeInOrder(['Todos los clientes', 'Clientes · Notabilia'])
+        ->assertSee('Desarrollos Lomas Verdes')
+        ->assertSee('Familia Ortega Ruiz')
+        ->assertDontSee('Inmobiliaria Bosques del Valle');
+});
+
+it('usa el membrete de la empresa del cliente y no rellena con datos de otra', function () {
+    cargarEjemplo();
+    $ortega = Cliente::where('nombre', 'like', 'Familia Ortega%')->first();
+    $bosques = Cliente::where('nombre', 'like', 'Inmobiliaria%')->first();
+
+    $this->get(route('clientes.show', $ortega))->assertOk()
+        ->assertSeeInOrder(['Notabilia', 'Estado de cuenta'])
+        ->assertDontSee('DCA100713MS6')
+        ->assertDontSee('Calzada de los Remedios');
+
+    $this->get(route('clientes.show', $bosques))->assertOk()
+        ->assertSeeInOrder(['Distribuidora Castelli, S.A. de C.V.', 'RFC DCA100713MS6', 'Calzada de los Remedios']);
 });

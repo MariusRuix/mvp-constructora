@@ -87,6 +87,18 @@ class CalculosObra
         ]);
     }
 
+    /**
+     * Cobranza sin IVA, en la misma base que las obras.
+     * shortcut: lo cobrado se desglosa con la tasa general; cambiar si hay facturas con otra tasa de IVA.
+     */
+    public function cobranza(Collection $movimientos): array
+    {
+        $facturado = (float) $movimientos->sum('importe');
+        $cobrado = $movimientos->sum('pago') / (1 + config('castelli.iva'));
+
+        return ['facturado' => $facturado, 'cobrado' => $cobrado, 'por_cobrar' => $facturado - $cobrado];
+    }
+
     /** Suma los resúmenes de varias obras y recalcula el % del grupo. */
     public function totalGrupo(Collection $resumenes): array
     {

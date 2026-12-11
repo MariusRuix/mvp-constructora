@@ -1,11 +1,11 @@
 @use('App\Support\Formato')
 <x-layouts.app titulo="Obras">
     <x-slot:banda>
-        <x-banda-resumen titulo="Resumen del grupo" :grupos="$obras->isEmpty() ? [] : [
+        <x-banda-resumen :titulo="$actual ? $actual->nombre : 'Resumen del grupo'" :grupos="$obras->isEmpty() ? [] : [
             [
                 'titulo' => 'Cobranza',
                 'nota' => 'Dinero que entra de los clientes, al '.$corte->format('d/m/Y').'.',
-                'enlace' => ['Ver clientes', route('clientes.index')],
+                'enlace' => ['Ver clientes', route('clientes.index', $actual ? ['empresa' => $actual->id] : [])],
                 'cifras' => [
                     ['Facturado', Formato::dinero($cobranza['facturado'])],
                     ['Cobrado', Formato::dinero($cobranza['cobrado']), Formato::pct($cobranza['facturado'] > 0 ? $cobranza['cobrado'] / $cobranza['facturado'] : 0, 0).' de lo facturado'],
@@ -22,6 +22,11 @@
                 ],
             ],
         ]">
+            @if ($actual)
+                <x-slot:antes>
+                    <a href="{{ route('obras.index') }}" class="mb-2 inline-flex items-center gap-1.5 text-sm text-stone-300 underline-offset-4 hover:text-white hover:underline"><x-icono nombre="atras" />Todo el grupo</a>
+                </x-slot:antes>
+            @endif
             <p class="text-sm text-stone-300">Montos sin IVA · utilidad meta @pct(config('castelli.utilidad_meta'), 2)</p>
         </x-banda-resumen>
     </x-slot:banda>
@@ -34,7 +39,11 @@
             @endif
         </p>
     @else
-        <h2 class="mb-3 text-lg font-semibold">Detalle por obra</h2>
+        @if ($empresas->count() > 1)
+            <x-por-empresa :empresas="$empresas" :grupo="$grupo" :actual="$actual" />
+        @endif
+
+        <h2 class="mb-3 text-lg font-semibold">Detalle por obra{{ $actual ? ' · '.$actual->nombre : '' }}</h2>
         <div tabindex="0" role="region" aria-labelledby="tabla-obras" class="overflow-x-auto rounded-lg border border-stone-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
             <table class="w-full text-sm">
                 <caption id="tabla-obras" class="sr-only">Resumen de obras: contrato, pagos y utilidad proyectada</caption>
@@ -79,7 +88,7 @@
                 </tbody>
                 <tfoot class="border-t-2 border-stone-300 bg-stone-50 font-medium tabular-nums">
                     <tr>
-                        <th scope="row" class="sticky left-0 bg-stone-50 px-4 py-3 text-left">Total del grupo</th>
+                        <th scope="row" class="sticky left-0 bg-stone-50 px-4 py-3 text-left">{{ $actual ? 'Total '.$actual->nombre : 'Total del grupo' }}</th>
                         <td class="px-4 py-3"></td>
                         <td class="px-4 py-3 text-right">@dinero($total['contrato_total'])</td>
                         <td class="px-4 py-3 text-right">@dinero($total['pagado'])</td>

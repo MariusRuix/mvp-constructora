@@ -28,4 +28,10 @@ class MovimientoCliente extends Model
     {
         return $this->belongsTo(Obra::class);
     }
+
+    /** La cobranza cuenta para la empresa de la obra; sin obra, para la del cliente (spec multi-empresa). */
+    public function empresaId(): ?int
+    {
+        return $this->obra?->empresa_id ?? $this->cliente?->empresa_id;
+    }
 }

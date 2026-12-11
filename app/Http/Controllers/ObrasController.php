@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Empresa;
 use App\Models\MovimientoCliente;
 use App\Models\Obra;
 use App\Services\CalculosObra;
@@ -11,20 +12,37 @@ class ObrasController extends Controller
 {
     public function __construct(private CalculosObra $calculos) {}
 
-    public function index()
+    public function index(Request $request)
     {
         $obras = Obra::with('cliente', 'partidas', 'ordenesCambio')->orderBy('clave')->get()
             ->map(fn (Obra $o) => ['obra' => $o, 'r' => $this->calculos->resumen($o)]);
+        $movimientos = MovimientoCliente::with('obra', 'cliente')->get();
 
-        // Cobranza sin IVA, en la misma base que las obras.
-        // shortcut: lo cobrado se desglosa con la tasa general; cambiar si hay facturas con otra tasa de IVA.
-        $facturado = (float) MovimientoCliente::sum('importe');
-        $cobrado = MovimientoCliente::sum('pago') / (1 + config('castelli.iva'));
+        $grupo = ['total' => $this->calculos->totalGrupo($obras->pluck('r')), 'cobranza' => $this->calculos->cobranza($movimientos)];
+        $empresas = Empresa::orderBy('nombre')->get()
+            ->map(function (Empresa $e) use ($obras, $movimientos) {
+                $suyas = $obras->where('obra.empresa_id', $e->id);
+
+                return [
+                    'empresa' => $e,
+                    'obras' => $suyas->count(),
+                    'abajo' => $suyas->where('r.semaforo', 'rojo')->count(),
+                    'total' => $this->calculos->totalGrupo($suyas->pluck('r')),
+                    'cobranza' => $this->calculos->cobranza($movimientos->filter(fn ($m) => $m->empresaId() === $e->id)),
+                ];
+            })
+            ->filter(fn ($e) => $e['obras'] > 0 || $e['cobranza']['facturado'] != 0)
+            ->values();
+
+        $actual = $empresas->firstWhere('empresa.id', (int) $request->query('empresa'));
 
         return view('obras.index', [
-            'obras' => $obras,
-            'total' => $this->calculos->totalGrupo($obras->pluck('r')),
-            'cobranza' => ['facturado' => $facturado, 'cobrado' => $cobrado, 'por_cobrar' => $facturado - $cobrado],
+            'obras' => $actual ? $obras->where('obra.empresa_id', $actual['empresa']->id)->values() : $obras,
+            'total' => ($actual ?? $grupo)['total'],
+            'cobranza' => ($actual ?? $grupo)['cobranza'],
+            'grupo' => $grupo,
+            'empresas' => $empresas,
+            'actual' => $actual['empresa'] ?? null,
             'corte' => ClientesController::fechaCorte(),
         ]);
     }
