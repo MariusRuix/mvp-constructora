@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MovimientoCliente;
 use App\Models\Obra;
 use App\Services\CalculosObra;
 use Illuminate\Http\Request;
@@ -15,9 +16,16 @@ class ObrasController extends Controller
         $obras = Obra::with('cliente', 'partidas', 'ordenesCambio')->orderBy('clave')->get()
             ->map(fn (Obra $o) => ['obra' => $o, 'r' => $this->calculos->resumen($o)]);
 
+        // Cobranza sin IVA, en la misma base que las obras.
+        // shortcut: lo cobrado se desglosa con la tasa general; cambiar si hay facturas con otra tasa de IVA.
+        $facturado = (float) MovimientoCliente::sum('importe');
+        $cobrado = MovimientoCliente::sum('pago') / (1 + config('castelli.iva'));
+
         return view('obras.index', [
             'obras' => $obras,
             'total' => $this->calculos->totalGrupo($obras->pluck('r')),
+            'cobranza' => ['facturado' => $facturado, 'cobrado' => $cobrado, 'por_cobrar' => $facturado - $cobrado],
+            'corte' => ClientesController::fechaCorte(),
         ]);
     }
 

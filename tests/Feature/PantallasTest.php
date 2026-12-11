@@ -21,6 +21,19 @@ it('lista las obras con sus totales y semáforo', function () {
         ->assertSeeInOrder(['Total del grupo', '$91,200,000', '$4,560,829', '5.0%']);
 });
 
+it('resume el grupo con la cobranza sin IVA separada del resultado de las obras', function () {
+    cargarEjemplo();
+
+    $this->get('/')->assertOk()
+        ->assertSeeInOrder(['Resumen del grupo', 'Montos sin IVA'])
+        ->assertSeeInOrder(['Cobranza', route('clientes.index'), 'al 30/11/2026',
+            'Facturado', '$57,198,700', 'Cobrado', '$50,413,500', '88% de lo facturado', 'Por cobrar', '$6,785,200'])
+        ->assertSeeInOrder(['Obras', 'No se resta de la cobranza',
+            'Contrato total', '$91,200,000', 'Pagado a proveedores', '$45,980,900', 'Por pagar $27,508,400',
+            'Utilidad proyectada', '5.0%', '1 de 3 obras abajo de la meta'])
+        ->assertSee('Detalle por obra');
+});
+
 it('muestra el Flujorama de una obra con el bloque de totales de la plantilla', function () {
     cargarEjemplo();
 

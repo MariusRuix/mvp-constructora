@@ -11,7 +11,7 @@ class ClientesController extends Controller
 {
     public function index()
     {
-        $corte = $this->fechaCorte();
+        $corte = self::fechaCorte();
         $clientes = Cliente::with('obras', 'movimientos')->orderBy('nombre')->get()
             ->map(fn (Cliente $c) => ['cliente' => $c, 'r' => $this->resumen($c, $corte)]);
 
@@ -20,7 +20,7 @@ class ClientesController extends Controller
 
     public function show(Cliente $cliente)
     {
-        $corte = $this->fechaCorte();
+        $corte = self::fechaCorte();
         $cliente->load('obras', 'movimientos.obra');
 
         return view('clientes.show', [
@@ -52,8 +52,8 @@ class ClientesController extends Controller
         return $m->importe + $m->iva - $m->pago;
     }
 
-    // La antigüedad se mide a la fecha de corte del Excel importado, no a hoy.
-    private function fechaCorte(): Carbon
+    // La antigüedad y los saldos se miden a la fecha de corte del Excel importado, no a hoy.
+    public static function fechaCorte(): Carbon
     {
         return Carbon::parse(Cache::get('castelli.fecha_corte') ?? today());
     }

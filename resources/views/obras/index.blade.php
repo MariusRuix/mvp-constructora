@@ -1,11 +1,26 @@
 @use('App\Support\Formato')
 <x-layouts.app titulo="Obras">
     <x-slot:banda>
-        <x-banda-resumen titulo="Obras" :cifras="$obras->isEmpty() ? [] : [
-            ['Contrato total del grupo', Formato::dinero($total['contrato_total'])],
-            ['Pagado', Formato::dinero($total['pagado']), 'Saldo por pagar '.Formato::dinero($total['saldo'])],
-            ['Utilidad proyectada', Formato::pct($total['utilidad_pct']), Formato::puntos($total['vs_meta']).' vs meta'],
-            ['Obras abajo de la meta', $obras->where('r.semaforo', 'rojo')->count().' de '.$obras->count()],
+        <x-banda-resumen titulo="Resumen del grupo" :grupos="$obras->isEmpty() ? [] : [
+            [
+                'titulo' => 'Cobranza',
+                'nota' => 'Dinero que entra de los clientes, al '.$corte->format('d/m/Y').'.',
+                'enlace' => ['Ver clientes', route('clientes.index')],
+                'cifras' => [
+                    ['Facturado', Formato::dinero($cobranza['facturado'])],
+                    ['Cobrado', Formato::dinero($cobranza['cobrado']), Formato::pct($cobranza['facturado'] > 0 ? $cobranza['cobrado'] / $cobranza['facturado'] : 0, 0).' de lo facturado'],
+                    ['Por cobrar', Formato::dinero($cobranza['por_cobrar'])],
+                ],
+            ],
+            [
+                'titulo' => 'Obras',
+                'nota' => 'Resultado proyectado de los contratos. No se resta de la cobranza.',
+                'cifras' => [
+                    ['Contrato total', Formato::dinero($total['contrato_total']), 'Incluye ODCs autorizadas'],
+                    ['Pagado a proveedores', Formato::dinero($total['pagado']), 'Por pagar '.Formato::dinero($total['saldo'])],
+                    ['Utilidad proyectada', Formato::pct($total['utilidad_pct']), Formato::puntos($total['vs_meta']).' vs meta · '.$obras->where('r.semaforo', 'rojo')->count().' de '.$obras->count().' obras abajo de la meta'],
+                ],
+            ],
         ]">
             <p class="text-sm text-stone-300">Montos sin IVA · utilidad meta @pct(config('castelli.utilidad_meta'), 2)</p>
         </x-banda-resumen>
@@ -19,6 +34,7 @@
             @endif
         </p>
     @else
+        <h2 class="mb-3 text-lg font-semibold">Detalle por obra</h2>
         <div tabindex="0" role="region" aria-labelledby="tabla-obras" class="overflow-x-auto rounded-lg border border-stone-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900">
             <table class="w-full text-sm">
                 <caption id="tabla-obras" class="sr-only">Resumen de obras: contrato, pagos y utilidad proyectada</caption>
