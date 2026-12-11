@@ -51,6 +51,21 @@ verticales: primero los datos entran y se calculan bien; después cada pantalla 
 
 ### Punto de control final: se cumplen los criterios de éxito de la spec y se revisa contigo
 
+### Fase 4: Vista ejecutiva por empresa (agregada el 11/12/2026)
+
+Origen: `Propuesta Grupo Castelli - revisada.md`. A la demo le falta la pantalla que Dirección mira primero:
+un resumen **por empresa y del grupo**, desde el que se baja a las obras. Es lo más cercano a la pregunta del
+Director ("cuánto cobré y cuánto gasté… de cada una de las empresas") y es poco trabajo sobre el modelo actual
+(agregar `empresa` a obras y clientes). Por las reglas del proyecto, las tareas 15–17 esperan una spec delta aprobada.
+
+- [x] Tarea 13: Resumen del grupo en el inicio (cobranza sin IVA y resultado de obras, en dos bloques separados)
+- [ ] Tarea 14: Spec delta "Multi-empresa"
+- [ ] Tarea 15: Empresa en el modelo, el importador y los datos de ejemplo
+- [ ] Tarea 16: Resumen por empresa en el inicio, con bajada a sus obras y clientes
+- [ ] Tarea 17: Membrete del estado de cuenta según la empresa que factura
+
+### Punto de control 4: el Director ve cobranza y resultado de cada empresa y del grupo, y baja a las obras de una empresa en 1 clic
+
 ## Riesgos y mitigaciones
 
 | Riesgo | Impacto | Mitigación |
