@@ -54,14 +54,17 @@
             'Salidas de SICAR',
             'Emisión IMSS/SUA y recibos de nómina (con datos ocultos)',
             'Revisión del contrato de AddControl (propiedad y exportación de datos)',
-        ]],
+        ], null],
         'reglas' => ['Reglas y decisiones para la visita', [
-            '3 % de indirecto y meta de 7.01 % por empresa',
+            '3 % de indirecto y meta de 7.01 % por empresa',
+            'Si el 7.01 % es la meta o un valor fijo de la plantilla',
+            'Sobre qué va el 3 % y si «Indirectos D.M.» ya lo incluye',
+            'Utilidad contra costo proyectado o contra lo pagado',
             'Tratamiento intercompañía (Macforza y ferretería)',
             'Si SICAR indica la obra en cada salida',
             'Si el registro patronal identifica la obra',
             'Si AddControl se queda en la Etapa 1 o se arranca la Etapa 2',
-        ]],
+        ], 'La demo supone 3 % de indirecto sobre el costo proyectado y 7.01 % como meta del semáforo. Si cambian, se ajustan en minutos.'],
     ];
 @endphp
 <x-layouts.app titulo="Plan" :aviso-datos="false">
@@ -212,7 +215,7 @@
             <h2 id="titulo-checklist" class="text-2xl font-semibold">Qué necesitamos para cotizar y arrancar la Etapa 1</h2>
             <p class="mt-1 text-sm text-stone-600 print:hidden">Para marcar durante la junta; no se guarda.</p>
             <div class="mt-6 grid gap-4 md:grid-cols-2">
-                @foreach ($checklist as $grupo => [$titulo, $puntos])
+                @foreach ($checklist as $grupo => [$titulo, $puntos, $nota])
                     <fieldset class="rounded-lg border border-stone-200 bg-white p-5">
                         <legend class="float-left mb-2 w-full font-display text-lg font-semibold">{{ $titulo }}</legend>
                         <ul class="clear-both">
@@ -225,6 +228,12 @@
                                 </li>
                             @endforeach
                         </ul>
+                        @if ($nota)
+                            <p class="mt-3 flex items-start gap-2.5 border-t border-stone-200 pt-3 text-sm text-stone-700">
+                                <x-icono nombre="alerta" class="mt-0.5 size-4 shrink-0 text-castelli-rojo" />
+                                <span><strong class="text-stone-900">Supuesto por confirmar:</strong> {{ $nota }}</span>
+                            </p>
+                        @endif
                     </fieldset>
                 @endforeach
             </div>

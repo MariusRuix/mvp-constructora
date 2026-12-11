@@ -176,5 +176,6 @@ it('muestra el plan con las 6 etapas, el aviso de los 2 meses y los enlaces a la
         ->assertSee('href="'.url('/').'"', false)
         ->assertSee('href="'.url('/obras/OB-01').'"', false)
         ->assertSee('href="'.url('/clientes').'"', false)
-        ->assertSee('type="checkbox"', false);
+        ->assertSee('type="checkbox"', false)
+        ->assertSeeInOrder(["Si el 7.01\u{00A0}% es la meta o un valor fijo de la plantilla", 'Supuesto por confirmar:', "7.01\u{00A0}% como meta del semáforo"]);
 });
