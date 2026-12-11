@@ -26,7 +26,7 @@
         @csrf
         <div class="flex flex-col gap-1">
             <label for="archivo" class="font-medium">Archivo de Excel (.xlsx) <span class="text-stone-600">(obligatorio)</span></label>
-            <span id="archivo-ayuda" class="text-sm text-stone-600">Debe tener las hojas Clientes, Obras, Flujorama, Ordenes de cambio y Movimientos clientes. Máximo 10 MB.</span>
+            <span id="archivo-ayuda" class="text-sm text-stone-600">Debe tener las hojas Clientes, Obras, Flujorama, Ordenes de cambio y Movimientos clientes. La hoja Empresas es opcional: sin ella, todo se asigna a Distribuidora Castelli. Máximo 10 MB.</span>
             <input type="file" id="archivo" name="archivo" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required
                    aria-describedby="archivo-ayuda @error('archivo') archivo-error @enderror"
                    @error('archivo') aria-invalid="true" autofocus @enderror

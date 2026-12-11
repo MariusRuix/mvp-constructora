@@ -49,13 +49,16 @@ class ObrasController extends Controller
 
     public function show(Obra $obra, Request $request)
     {
-        $obra->load('cliente', 'partidas', 'ordenesCambio');
+        $obra->load('cliente', 'empresa', 'partidas', 'ordenesCambio');
+        // Si se llegó desde una empresa filtrada, el regreso y los filtros la conservan.
+        $empresa = (int) $request->query('empresa') === $obra->empresa_id ? $obra->empresa : null;
         $estatus = $obra->partidas->mapWithKeys(fn ($p) => [$p->id => $this->calculos->estatus($p)]);
         $filtro = in_array($request->query('estatus'), CalculosObra::ESTATUS, true) ? $request->query('estatus') : null;
         $visibles = $filtro ? $obra->partidas->filter(fn ($p) => $estatus[$p->id] === $filtro) : $obra->partidas;
 
         return view('obras.show', [
             'obra' => $obra,
+            'empresa' => $empresa,
             'r' => $this->calculos->resumen($obra),
             'estatus' => $estatus,
             'conteo' => $estatus->countBy(),

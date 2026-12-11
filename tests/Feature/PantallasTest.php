@@ -138,3 +138,25 @@ it('usa el membrete de la empresa del cliente y no rellena con datos de otra', f
     $this->get(route('clientes.show', $bosques))->assertOk()
         ->assertSeeInOrder(['Distribuidora Castelli, S.A. de C.V.', 'RFC DCA100713MS6', 'Calzada de los Remedios']);
 });
+
+it('conserva la empresa al entrar a una obra y al regresar', function () {
+    cargarEjemplo();
+    $notabilia = Empresa::firstWhere('nombre', 'Notabilia');
+    $conEmpresa = route('obras.show', ['OB-02', 'empresa' => $notabilia->id]);
+
+    $this->get(route('obras.index', ['empresa' => $notabilia->id]))->assertSee($conEmpresa);
+
+    $this->get($conEmpresa)->assertOk()
+        ->assertSee(route('obras.index', ['empresa' => $notabilia->id]))
+        ->assertSee('Obras de Notabilia')
+        ->assertSee(route('obras.show', ['OB-02', 'estatus' => 'Sobre presupuesto', 'empresa' => $notabilia->id]));
+
+    // Sin empresa, o con una que no es la de la obra, el regreso va a todo el grupo.
+    $this->get(route('obras.show', ['OB-01', 'empresa' => $notabilia->id]))->assertOk()
+        ->assertDontSee('Obras de Notabilia')
+        ->assertSee('href="'.route('obras.index').'"', false);
+});
+
+it('menciona la hoja Empresas opcional en la ayuda de importar', function () {
+    $this->get(route('importar'))->assertOk()->assertSee('La hoja Empresas es opcional');
+});

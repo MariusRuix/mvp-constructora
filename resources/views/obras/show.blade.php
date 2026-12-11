@@ -17,7 +17,7 @@
             ['Utilidad proyectada', Formato::pct($r['utilidad_pct']), Formato::dinero($r['utilidad']).' · '.Formato::puntos($r['vs_meta']).' vs meta'],
         ]">
             <x-slot:antes>
-                <a href="{{ route('obras.index') }}" class="mb-2 inline-flex items-center gap-1.5 text-sm text-stone-300 underline-offset-4 hover:text-white hover:underline"><x-icono nombre="atras" />Obras</a>
+                <a href="{{ route('obras.index', $empresa ? ['empresa' => $empresa->id] : []) }}" class="mb-2 inline-flex items-center gap-1.5 text-sm text-stone-300 underline-offset-4 hover:text-white hover:underline"><x-icono nombre="atras" />{{ $empresa ? 'Obras de '.$empresa->nombre : 'Obras' }}</a>
             </x-slot:antes>
             <x-semaforo :estado="$r['semaforo']" class="mb-1.5" />
             <p class="w-full text-sm text-stone-300">
@@ -92,7 +92,7 @@
                 @foreach ([null => 'Todas'] + array_combine(CalculosObra::ESTATUS, CalculosObra::ESTATUS) as $valor => $etiqueta)
                     @php $valor = $valor ?: null; $n = $valor ? ($conteo[$valor] ?? 0) : $obra->partidas->count(); @endphp
                     <li>
-                        <a href="{{ route('obras.show', $valor ? [$obra, 'estatus' => $valor] : $obra) }}#flujorama"
+                        <a href="{{ route('obras.show', array_filter([$obra, 'estatus' => $valor, 'empresa' => $empresa?->id])) }}#flujorama"
                            @if ($filtro === $valor) aria-current="page" @endif
                            class="inline-block rounded-full border border-stone-300 bg-white px-3 py-1.5 text-stone-700 hover:border-stone-500 aria-[current=page]:border-castelli-carbon aria-[current=page]:bg-castelli-carbon aria-[current=page]:text-white">
                             {{ $etiqueta }} <span class="tabular-nums opacity-75">({{ $n }})</span>

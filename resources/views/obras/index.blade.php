@@ -63,7 +63,7 @@
                     @foreach ($obras as ['obra' => $obra, 'r' => $r])
                         <tr class="group hover:bg-stone-50">
                             <th scope="row" class="sticky left-0 min-w-56 bg-white group-hover:bg-stone-50 px-4 py-3 text-left font-normal">
-                                <a href="{{ route('obras.show', $obra) }}" class="font-medium text-stone-900 underline-offset-4 hover:underline">
+                                <a href="{{ route('obras.show', $actual ? [$obra, 'empresa' => $actual->id] : $obra) }}" class="font-medium text-stone-900 underline-offset-4 hover:underline">
                                     {{ $obra->clave }} · {{ $obra->nombre }}
                                 </a>
                                 <span class="block text-xs text-stone-500">{{ $obra->cliente->nombre }}</span>
