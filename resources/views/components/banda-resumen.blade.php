@@ -32,7 +32,7 @@
                         ])>
                             @foreach ($grupo['cifras'] as $cifra)
                                 <div class="flex flex-col">
-                                    <dt class="text-sm text-stone-300">{{ $cifra[0] }}</dt>
+                                    <dt class="text-sm text-pretty text-stone-300">{{ $cifra[0] }}</dt>
                                     <dd @class([
                                         'order-first mb-1 font-display text-2xl font-semibold tabular-nums font-stretch-semi-condensed',
                                         'sm:text-3xl' => ! isset($grupo['titulo']),

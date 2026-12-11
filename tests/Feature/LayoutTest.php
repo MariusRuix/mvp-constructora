@@ -27,3 +27,16 @@ it('quita el enlace al origen de los datos cuando ya no son de ejemplo', functio
 
     $this->get('/')->assertDontSee(route('datos-ejemplo'));
 });
+
+it('muestra Plan en el menú solo con la bandera encendida', function () {
+    $this->get('/')->assertSee('href="'.route('plan').'"', false);
+
+    config(['castelli.mostrar_plan' => false]);
+    $this->get('/')->assertDontSee('href="'.route('plan').'"', false);
+    $this->get('/plan')->assertNotFound();
+});
+
+it('oculta el aviso de datos de ejemplo solo en /plan', function () {
+    $this->get('/plan')->assertOk()->assertDontSee('Datos de ejemplo.');
+    $this->get('/')->assertOk()->assertSee('Datos de ejemplo.');
+});

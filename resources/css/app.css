@@ -47,3 +47,125 @@
         outline-color: var(--color-white);
     }
 }
+
+/* Hoja de ruta de /plan ------------------------------------------------------------------------
+   Sin JS: línea de tiempo vertical con un punto por etapa (rojo en las incluidas en el plan de 2 meses).
+   Con JS (.con-pestanas): plan.js arma las pestañas y deja visible un solo panel. */
+.hoja-de-ruta:not(.con-pestanas) .etapa::before {
+    content: "";
+    position: absolute;
+    inset-block: 1.75rem -1rem;
+    inset-inline-start: 0.5rem;
+    border-inline-start: 2px solid var(--color-stone-300);
+}
+.hoja-de-ruta:not(.con-pestanas) .etapa:last-child::before {
+    display: none;
+}
+.hoja-de-ruta:not(.con-pestanas) .etapa::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 1.4rem;
+    inset-inline-start: 0.125rem;
+    inline-size: 1rem;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    border: 2px solid var(--color-stone-400);
+    background: white;
+}
+.hoja-de-ruta:not(.con-pestanas) .etapa-incluida::after {
+    border-color: var(--color-castelli-rojo);
+    background: var(--color-castelli-rojo);
+}
+
+.hoja-de-ruta.con-pestanas {
+    /* Los paneles comparten una celda: hidden="until-found" no los quita del flujo. */
+    .etapas {
+        display: grid;
+    }
+    .etapa {
+        grid-area: 1 / 1;
+        margin: 0;
+        padding: 0;
+    }
+    [role="tablist"] {
+        display: flex;
+        overflow-x: auto;
+        margin-block-end: 1rem;
+        border-block-end: 1px solid var(--color-stone-300);
+    }
+    [role="tab"] {
+        flex: none;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.75rem 1rem;
+        font-weight: 500;
+        color: var(--color-stone-700);
+        cursor: pointer;
+        outline-offset: -3px;
+    }
+    [role="tab"]:hover {
+        color: var(--color-stone-950);
+    }
+    /* Las etapas incluidas en el plan de 2 meses llevan un punto rojo, además de su insignia en el panel. */
+    [role="tab"][data-incluida]::before {
+        content: "";
+        inline-size: 0.5rem;
+        aspect-ratio: 1;
+        border-radius: 9999px;
+        background: var(--color-castelli-rojo);
+    }
+    /* Elegida: subrayado con borde (no solo color; sobrevive al modo de alto contraste). */
+    [role="tab"][aria-selected="true"] {
+        color: var(--color-stone-950);
+    }
+    [role="tab"][aria-selected="true"]::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        border-block-end: 3px solid var(--color-castelli-rojo);
+    }
+}
+
+@media print {
+    /* Todas las etapas, aunque el JS haya dejado una sola visible. */
+    .hoja-de-ruta.con-pestanas [role="tablist"] {
+        display: none;
+    }
+    .hoja-de-ruta.con-pestanas .etapas {
+        display: block;
+    }
+    .hoja-de-ruta.con-pestanas .etapa {
+        margin-block-end: 0.75rem;
+    }
+    .hoja-de-ruta .etapa[hidden] {
+        display: block !important;
+        content-visibility: visible !important;
+    }
+    /* Los navegadores no imprimen fondos: las superficies oscuras (banda, tarjeta central de /plan)
+       pasan a fondo blanco con texto oscuro para no quedar blanco sobre blanco. */
+    .superficie-oscura {
+        background: white !important;
+        color: var(--color-stone-950) !important;
+        border: 1px solid var(--color-stone-400);
+    }
+    .superficie-oscura :is(.text-stone-300, .text-white) {
+        color: var(--color-stone-700) !important;
+    }
+    .superficie-oscura [class*="border-white"] {
+        border-color: var(--color-stone-400) !important;
+    }
+    /* El checklist sale en blanco aunque se haya marcado en la junta. */
+    .casilla input {
+        appearance: none;
+        inline-size: 1rem;
+        block-size: 1rem;
+        border: 1.5px solid black;
+        border-radius: 2px;
+    }
+    .casilla {
+        color: inherit !important;
+        text-decoration: none !important;
+    }
+}

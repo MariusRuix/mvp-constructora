@@ -20,7 +20,7 @@
 
             <nav aria-label="Principal">
                 <ul class="flex gap-6 text-sm">
-                    @foreach (['obras.index' => 'Obras', 'clientes.index' => 'Clientes', 'importar' => 'Importar datos'] as $ruta => $etiqueta)
+                    @foreach (['obras.index' => 'Obras', 'clientes.index' => 'Clientes', 'importar' => 'Importar datos'] + (config('castelli.mostrar_plan') ? ['plan' => 'Plan'] : []) as $ruta => $etiqueta)
                         @if (Route::has($ruta))
                             <li>
                                 <a href="{{ route($ruta) }}"
@@ -34,7 +34,8 @@
                 </ul>
             </nav>
         </div>
-        @if (config('castelli.datos_ejemplo'))
+        {{-- /plan pasa :aviso-datos="false": la hoja de ruta no muestra cifras de demo. --}}
+        @if (config('castelli.datos_ejemplo') && ($avisoDatos ?? true))
             <p class="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
                 <strong>Datos de ejemplo.</strong> Las cifras son ilustrativas y no corresponden a obras reales.
                 <a href="{{ route('datos-ejemplo') }}" class="font-medium whitespace-nowrap underline underline-offset-4">Ver de dónde salen</a>

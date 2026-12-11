@@ -12,6 +12,9 @@ return [
     // Muestra el aviso "Datos de ejemplo" mientras la fuente sea el Excel de demo.
     'datos_ejemplo' => env('CASTELLI_DATOS_EJEMPLO', true),
 
+    // Pantalla /plan (propuesta y hoja de ruta para Dirección). Apagada: sin enlace en el menú y 404.
+    'mostrar_plan' => env('CASTELLI_MOSTRAR_PLAN', true),
+
     // Encabezado del estado de cuenta (tomado de la plantilla ESTADO DE CTA).
     'empresa' => [
         'nombre' => 'Distribuidora Castelli, S.A. de C.V.',

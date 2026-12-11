@@ -165,3 +165,16 @@ it('explica en Origen de los datos la cobranza del resumen del grupo', function 
     $this->get(route('datos-ejemplo'))->assertOk()
         ->assertSeeInOrder(['Facturado, cobrado y por cobrar del grupo', 'Calculado por la app', 'No se resta del resultado de las obras.']);
 });
+
+it('muestra el plan con las 6 etapas, el aviso de los 2 meses y los enlaces a la demo', function () {
+    $this->get(route('plan'))->assertOk()
+        ->assertSeeInOrder(['Plan de implementación · Torre de Control Grupo Castelli', '8 semanas', '5 fuentes', '≥ 95 %', '0 bloqueos'])
+        ->assertSeeInOrder(['Hoy · Demo MVP', 'Etapa 0 · Diagnóstico en sitio', 'Etapa 1A · Datos reales y vista ejecutiva',
+            'Etapa 1B · Costos completos y conciliación', 'Etapa 2 · Operación ligera de obra', 'Etapa 3 · Expansión'])
+        ->assertSee('Qué cubre el plan de 2 meses:')
+        ->assertSee('No incluye rehacer AddControl ni Parques Industriales.')
+        ->assertSee('href="'.url('/').'"', false)
+        ->assertSee('href="'.url('/obras/OB-01').'"', false)
+        ->assertSee('href="'.url('/clientes').'"', false)
+        ->assertSee('type="checkbox"', false);
+});

@@ -13,3 +13,4 @@ Route::get('/importar', [ImportacionController::class, 'create'])->name('importa
 Route::get('/importar/ejemplo', [ImportacionController::class, 'ejemplo'])->name('importar.ejemplo');
 Route::post('/importar', [ImportacionController::class, 'store'])->name('importar.store');
 Route::view('/datos-de-ejemplo', 'datos-ejemplo')->name('datos-ejemplo');
+Route::view('/plan', 'plan')->name('plan');
