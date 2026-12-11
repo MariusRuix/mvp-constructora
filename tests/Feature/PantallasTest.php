@@ -160,3 +160,8 @@ it('conserva la empresa al entrar a una obra y al regresar', function () {
 it('menciona la hoja Empresas opcional en la ayuda de importar', function () {
     $this->get(route('importar'))->assertOk()->assertSee('La hoja Empresas es opcional');
 });
+
+it('explica en Origen de los datos la cobranza del resumen del grupo', function () {
+    $this->get(route('datos-ejemplo'))->assertOk()
+        ->assertSeeInOrder(['Facturado, cobrado y por cobrar del grupo', 'Calculado por la app', 'No se resta del resultado de las obras.']);
+});

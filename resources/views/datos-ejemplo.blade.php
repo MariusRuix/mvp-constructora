@@ -29,6 +29,7 @@
             ['Utilidad proyectada y su porcentaje', ['flujorama', 'calculado'], 'En la plantilla se llama «Utilidad».'],
             ['Diferencia contra la meta y semáforo', ['agregado', 'calculado'], null],
             ['ODCs pendientes', ['agregado', 'calculado'], null],
+            ['Facturado, cobrado y por cobrar del grupo', ['calculado'], 'Sin IVA, a la fecha de corte. No se resta del resultado de las obras.'],
         ]],
         'flujorama' => ['Flujorama de cada obra', 'Partidas por proveedor, gráfica y totales.', [
             ['Proveedor o razón social', ['flujorama'], 'Nombres reales tomados de la plantilla.'],
