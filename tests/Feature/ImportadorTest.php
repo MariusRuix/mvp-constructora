@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Cliente;
+use App\Models\Empresa;
 use App\Models\MovimientoCliente;
 use App\Models\Obra;
 use App\Models\OrdenCambio;
@@ -134,4 +135,39 @@ it('descarga el Excel de ejemplo desde la pantalla de importar', function () {
 
     $this->get(route('importar.ejemplo'))->assertOk()
         ->assertDownload('Datos de ejemplo Flujorama.xlsx');
+});
+
+it('importa las empresas y asigna cada obra y cliente a la suya', function () {
+    $conteo = app(ImportadorExcel::class)->importar(excelDeEjemplo());
+
+    expect($conteo['Empresas'])->toBe(2)
+        ->and(Obra::firstWhere('clave', 'OB-01')->empresa->nombre)->toBe('Distribuidora Castelli')
+        ->and(Obra::firstWhere('clave', 'OB-02')->empresa->nombre)->toBe('Notabilia')
+        ->and(Cliente::where('nombre', 'like', 'Familia Ortega%')->first()->empresa->nombre)->toBe('Notabilia')
+        ->and(Empresa::firstWhere('nombre', 'Notabilia')->rfc)->toBeNull();
+});
+
+it('importa un Excel sin hoja Empresas asignando todo a la empresa de config', function () {
+    $anterior = excelModificado(fn ($libro) => $libro->removeSheetByIndex($libro->getIndex($libro->getSheetByName('Empresas'))));
+
+    app(ImportadorExcel::class)->importar($anterior);
+
+    expect(Empresa::pluck('nombre')->all())->toBe(['Distribuidora Castelli'])
+        ->and(Obra::whereNull('empresa_id')->count())->toBe(0)
+        ->and(Cliente::whereNull('empresa_id')->count())->toBe(0)
+        ->and(conteos())->toBe([3, 154, 7, 3, 28]);
+});
+
+it('rechaza una obra con una empresa que no está en la hoja Empresas', function () {
+    $roto = excelModificado(fn ($libro) => $libro->getSheetByName('Obras')->setCellValue('U3', 'Macforza'));
+
+    expect(fn () => app(ImportadorExcel::class)->importar($roto))
+        ->toThrow(RuntimeException::class, 'Hoja «Obras», fila 3: la empresa «Macforza» no está en la hoja «Empresas».');
+});
+
+it('pide la empresa de cada obra cuando el Excel trae hoja Empresas', function () {
+    $roto = excelModificado(fn ($libro) => $libro->getSheetByName('Obras')->setCellValue('U2', null));
+
+    expect(fn () => app(ImportadorExcel::class)->importar($roto))
+        ->toThrow(RuntimeException::class, 'Hoja «Obras», fila 2: la columna «Empresa» está vacía.');
 });

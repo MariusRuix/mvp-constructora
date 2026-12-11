@@ -10,6 +10,12 @@
 
     // [campo, etiquetas, nota]
     $secciones = [
+        'empresas' => ['Empresas', 'Resumen por empresa y membrete del estado de cuenta.', [
+            ['Nombre de cada empresa', ['agregado'], 'Distribuidora Castelli y Notabilia, mencionadas en la reunión del 1/12. Forma Industrial y Macforza entran cuando haya obras de ejemplo.'],
+            ['Razón social, RFC y domicilio de Distribuidora Castelli', ['edocta'], 'Del encabezado de la plantilla. Notabilia va sin estos datos porque no los tenemos.'],
+            ['Empresa de cada obra y cliente', ['agregado'], 'Asignación de ejemplo: OB-01 a Distribuidora Castelli; OB-02 y OB-03 a Notabilia.'],
+            ['Facturado, cobrado y por cobrar de cada empresa', ['calculado'], 'Sin IVA. Cada movimiento cuenta para la empresa de su obra.'],
+        ]],
         'obras' => ['Obras', 'Resumen de cada obra y total del grupo.', [
             ['Clave, nombre de la obra y cliente', ['agregado'], null],
             ['Inicio, fin estimado y avance físico', ['agregado'], null],

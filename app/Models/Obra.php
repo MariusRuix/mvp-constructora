@@ -37,4 +37,9 @@ class Obra extends Model
     {
         return $this->hasMany(OrdenCambio::class)->orderBy('fecha');
     }
+
+    public function empresa(): BelongsTo
+    {
+        return $this->belongsTo(Empresa::class);
+    }
 }

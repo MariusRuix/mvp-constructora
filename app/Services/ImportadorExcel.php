@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Cliente;
+use App\Models\Empresa;
 use App\Models\MovimientoCliente;
 use App\Models\Obra;
 use App\Models\OrdenCambio;
@@ -24,10 +25,12 @@ class ImportadorExcel
 {
     // hoja => [campo => encabezado (se compara por inicio, sin acentos ni mayúsculas)]
     private const HOJAS = [
-        'Clientes' => ['nombre' => 'Cliente', 'rfc' => 'RFC'],
+        'Empresas' => ['nombre' => 'Empresa', 'razon_social' => 'Razon social', 'rfc' => 'RFC', 'domicilio' => 'Domicilio'],
+        'Clientes' => ['nombre' => 'Cliente', 'rfc' => 'RFC', 'empresa' => 'Empresa'],
         'Obras' => [
             'clave' => 'Clave', 'nombre' => 'Obra', 'cliente' => 'Cliente', 'inicio' => 'Inicio',
             'fin_estimado' => 'Fin estimado', 'avance_fisico' => 'Avance fisico', 'contrato_cliente' => 'Contrato cliente',
+            'empresa' => 'Empresa',
         ],
         'Flujorama' => [
             'obra' => 'Obra', 'proveedor' => 'Proveedor', 'tipo' => 'Tipo', 'categoria' => 'Categoria',
@@ -43,6 +46,9 @@ class ImportadorExcel
         ],
     ];
 
+    // Agregados después del primer formato: los Excel anteriores no los traen y deben seguir importando.
+    private const OPCIONALES = ['Empresas', 'Empresas.razon_social', 'Empresas.rfc', 'Empresas.domicilio', 'Clientes.empresa', 'Obras.empresa'];
+
     /** @return array<string,int> filas importadas por hoja */
     public function importar(string $archivo): array
     {
@@ -57,11 +63,34 @@ class ImportadorExcel
             Partida::query()->delete();
             Obra::query()->delete();
             Cliente::query()->delete();
+            Empresa::query()->delete();
+
+            // Sin hoja Empresas (formato anterior): una sola empresa con los datos de config y todo se le asigna.
+            $sinEmpresas = $hojas['Empresas'] === null;
+            if ($sinEmpresas) {
+                $config = config('castelli.empresa');
+                $porOmision = Empresa::create([
+                    'nombre' => Str::before($config['nombre'], ','),
+                    'razon_social' => $config['nombre'], 'rfc' => $config['rfc'], 'domicilio' => $config['domicilio'],
+                ])->id;
+            }
+
+            $empresas = [];
+            foreach ($hojas['Empresas'] ?? [] as $n => $f) {
+                $nombre = $this->texto($f, 'nombre', 'Empresas', $n);
+                $empresas[$nombre] = Empresa::create([
+                    'nombre' => $nombre, 'razon_social' => $f['razon_social'], 'rfc' => $f['rfc'], 'domicilio' => $f['domicilio'],
+                ])->id;
+            }
 
             $clientes = [];
             foreach ($hojas['Clientes'] as $n => $f) {
                 $nombre = $this->texto($f, 'nombre', 'Clientes', $n);
-                $clientes[$nombre] = Cliente::create(['nombre' => $nombre, 'rfc' => $f['rfc'] ?: null])->id;
+                $clientes[$nombre] = Cliente::create([
+                    'nombre' => $nombre, 'rfc' => $f['rfc'] ?: null,
+                    'empresa_id' => $sinEmpresas ? $porOmision
+                        : ($f['empresa'] === null ? null : $this->ref($empresas, $f['empresa'], 'empresa', 'Clientes', $n)),
+                ])->id;
             }
 
             $obras = [];
@@ -74,6 +103,8 @@ class ImportadorExcel
                     'fin_estimado' => $f['fin_estimado'] === null ? null : $this->fecha($f['fin_estimado'], 'Obras', $n),
                     'avance_fisico' => $this->numero($f['avance_fisico'], 'Obras', $n),
                     'contrato_cliente' => $this->numero($f['contrato_cliente'], 'Obras', $n),
+                    'empresa_id' => $sinEmpresas ? $porOmision
+                        : $this->ref($empresas, $this->texto($f, 'empresa', 'Obras', $n), 'empresa', 'Obras', $n),
                 ]);
                 $obras[$obra->clave] = $obra->id;
             }
@@ -120,7 +151,7 @@ class ImportadorExcel
                 ]);
             }
 
-            return array_map('count', $hojas);
+            return array_map('count', array_filter($hojas, fn ($h) => $h !== null));
         });
 
         Cache::forever('castelli.fecha_corte', $fechaCorte);
@@ -128,25 +159,28 @@ class ImportadorExcel
         return $conteo;
     }
 
-    /** @return array<int,array<string,mixed>> filas con datos, indexadas por su número de fila en Excel */
-    private function filas(Spreadsheet $libro, string $hoja): array
+    /** @return array<int,array<string,mixed>>|null filas con datos, indexadas por su número de fila en Excel; null si falta una hoja opcional */
+    private function filas(Spreadsheet $libro, string $hoja): ?array
     {
-        $sheet = $libro->getSheetByName($hoja) ?? throw new RuntimeException("Falta la hoja «{$hoja}».");
+        $sheet = $libro->getSheetByName($hoja);
+        if (! $sheet) {
+            return in_array($hoja, self::OPCIONALES, true) ? null : throw new RuntimeException("Falta la hoja «{$hoja}».");
+        }
         $datos = $sheet->toArray(null, false, false, false);
         $encabezados = array_map(fn ($e) => $this->normalizar((string) $e), array_shift($datos) ?? []);
 
         $columnas = [];
         foreach (self::HOJAS[$hoja] as $campo => $esperado) {
             $i = collect($encabezados)->search(fn ($e) => str_starts_with($e, $this->normalizar($esperado)));
-            if ($i === false) {
+            if ($i === false && ! in_array("$hoja.$campo", self::OPCIONALES, true)) {
                 throw new RuntimeException("Hoja «{$hoja}»: falta la columna «{$esperado}». Revisa que los encabezados estén en la fila 1.");
             }
-            $columnas[$campo] = $i;
+            $columnas[$campo] = $i === false ? null : $i;
         }
 
         $filas = [];
         foreach ($datos as $i => $fila) {
-            $valores = array_map(fn ($c) => is_string($fila[$c] ?? null) ? (trim($fila[$c]) ?: null) : ($fila[$c] ?? null), $columnas);
+            $valores = array_map(fn ($c) => $c === null ? null : (is_string($fila[$c] ?? null) ? (trim($fila[$c]) ?: null) : ($fila[$c] ?? null)), $columnas);
             // La primera columna identifica la fila (obra, cliente); sin ella es una fila de totales o notas.
             if (reset($valores) !== null) {
                 $filas[$i + 2] = $valores;
@@ -202,7 +236,11 @@ class ImportadorExcel
 
     private function ref(array $ids, mixed $clave, string $que, string $hoja, int $n): int
     {
-        $donde = $que === 'obra' ? 'la obra «%s» no está en la hoja «Obras»' : 'el cliente «%s» no está en la hoja «Clientes»';
+        $donde = match ($que) {
+            'obra' => 'la obra «%s» no está en la hoja «Obras»',
+            'empresa' => 'la empresa «%s» no está en la hoja «Empresas»',
+            default => 'el cliente «%s» no está en la hoja «Clientes»',
+        };
 
         return $ids[(string) $clave] ?? throw new RuntimeException("Hoja «{$hoja}», fila {$n}: ".sprintf($donde, $clave).'.');
     }

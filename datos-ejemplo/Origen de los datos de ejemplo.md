@@ -10,6 +10,13 @@ Fuentes:
 
 Todos los **montos y fechas** son inventados, aunque la columna venga de una plantilla.
 
+## Hoja Empresas (agregada el 11/12/2026)
+
+| Columna | Origen |
+|---|---|
+| Empresa | Inventado (Distribuidora Castelli y Notabilia, empresas del grupo mencionadas en la reunión del 1/12) |
+| Razón social, RFC, Domicilio | Edo. cta. para Distribuidora Castelli (encabezado de la plantilla); vacíos para Notabilia porque no los tenemos |
+
 ## Hoja Flujorama
 
 | Columna | Origen |
@@ -44,6 +51,7 @@ Todos los **montos y fechas** son inventados, aunque la columna venga de una pla
 | Utilidad proyectada, % utilidad | Flujorama ("Utilidad"), calculado |
 | vs meta | Inventado, calculado |
 | ODCs pendientes | Inventado, calculado |
+| Empresa (última columna, agregada el 11/12/2026) | Inventado (asignación de ejemplo: OB-01 Distribuidora Castelli; OB-02 y OB-03 Notabilia) |
 
 ## Hoja Ordenes de cambio
 
@@ -61,6 +69,7 @@ Todos los **montos y fechas** son inventados, aunque la columna venga de una pla
 | Saldo insoluto | Edo. cta., calculado |
 | % cobrado | Inventado, calculado |
 | Factura pendiente más antigua (días) | Inventado, calculado |
+| Empresa (última columna, agregada el 11/12/2026) | Inventado (la misma empresa que la obra del cliente) |
 
 ## Hoja Movimientos clientes
 
