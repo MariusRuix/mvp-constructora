@@ -298,30 +298,30 @@ La tabla queda debajo como "Detalle por obra".
 
 ---
 
-## Tarea 14: Spec delta "Multi-empresa"
+## Tarea 14: Spec delta "Multi-empresa" ✔ 11/12/2026
 
 **Descripción:** Definir antes de programar: catálogo de empresas (Forma Industrial, Notabilia, Macforza, Distribuidora Castelli),
 a quién pertenece cada dato y cómo se evita contar dos veces lo que una empresa le cobra a otra.
 
 **Criterios de aceptación:**
-- [ ] Regla de pertenencia: la obra tiene empresa; la cobranza toma la empresa de la obra del movimiento (o la del cliente si no hay obra)
-- [ ] Qué razón social factura la ferretería y cuáles facturan obra (pregunta 7 de la propuesta)
-- [ ] Tratamiento intercompañía (Macforza y ferretería a obras propias) en el total del grupo, o decisión de dejarlo para la Etapa 1B
-- [ ] Aprobada por ti
+- [x] Regla de pertenencia: la obra tiene empresa; la cobranza toma la empresa de la obra del movimiento (o la del cliente si no hay obra)
+- [x] Qué razón social factura la ferretería y cuáles facturan obra: queda como supuesto de ejemplo; sigue abierta para Castelli (pregunta 7 de la propuesta)
+- [x] Tratamiento intercompañía: se deja para la Etapa 1B (fuera de alcance en la spec)
+- [x] Aprobada por ti (11/12/2026)
 
 **Dependencias:** ninguna · **Tamaño:** S
 
 ---
 
-## Tarea 15: Empresa en el modelo, el importador y los datos de ejemplo
+## Tarea 15: Empresa en el modelo, el importador y los datos de ejemplo ✔ 11/12/2026
 
 **Descripción:** Tabla `empresas` (nombre, RFC, domicilio, logo opcional); `empresa_id` en `obras` y `clientes`;
 columna "Empresa" en las hojas Obras y Clientes del Excel; datos de ejemplo repartidos en al menos 3 empresas.
 
 **Criterios de aceptación:**
-- [ ] El importador valida que cada empresa exista y reporta hoja y fila si no
-- [ ] Un Excel sin la columna "Empresa" sigue importando y asigna una empresa por omisión, para no romper los archivos actuales
-- [ ] `Origen de los datos de ejemplo.md` y la pantalla `/datos-de-ejemplo` mencionan el campo nuevo
+- [x] El importador valida que cada empresa exista y reporta hoja y fila si no
+- [x] Un Excel sin la columna "Empresa" sigue importando y asigna una empresa por omisión, para no romper los archivos actuales
+- [x] `Origen de los datos de ejemplo.md` y la pantalla `/datos-de-ejemplo` mencionan el campo nuevo
 
 **Verificación:** `php artisan test --filter=ImportadorTest`
 
@@ -329,15 +329,15 @@ columna "Empresa" en las hojas Obras y Clientes del Excel; datos de ejemplo repa
 
 ---
 
-## Tarea 16: Resumen por empresa en el inicio
+## Tarea 16: Resumen por empresa en el inicio ✔ 11/12/2026
 
 **Descripción:** Debajo del resumen del grupo, una fila por empresa con los mismos dos bloques (cobranza y obras) y su semáforo.
 Al elegir una empresa, la tabla de obras y la de clientes se filtran (`?empresa=`), con un enlace claro para volver al grupo.
 
 **Criterios de aceptación:**
-- [ ] La suma de las empresas cuadra con el total del grupo (o la diferencia intercompañía se muestra rotulada)
-- [ ] De la empresa a sus obras en 1 clic; el filtro queda en la URL
-- [ ] Sin desborde en 375 y 1280 px; axe sin violaciones
+- [x] La suma de las empresas cuadra con el total del grupo (sin intercompañía todavía)
+- [x] De la empresa a sus obras en 1 clic; el filtro queda en la URL
+- [x] Sin desborde en 375 y 1280 px; axe sin violaciones
 
 **Verificación:** prueba de pantalla con totales por empresa · revisión visual
 
@@ -345,20 +345,20 @@ Al elegir una empresa, la tabla de obras y la de clientes se filtran (`?empresa=
 
 ---
 
-## Tarea 17: Membrete del estado de cuenta según la empresa que factura
+## Tarea 17: Membrete del estado de cuenta según la empresa que factura ✔ 11/12/2026
 
 **Descripción:** El encabezado del estado de cuenta deja de salir de `config/castelli.php` y toma los datos de la empresa del cliente u obra.
 
 **Criterios de aceptación:**
-- [ ] Cada estado de cuenta muestra la razón social, RFC y domicilio de la empresa que factura
-- [ ] Si falta un dato de la empresa, el membrete no se rompe
+- [x] Cada estado de cuenta muestra la razón social, RFC y domicilio de la empresa que factura
+- [x] Si falta un dato de la empresa, el membrete no se rompe
 
 **Dependencias:** 15 · **Archivos:** `clientes/show.blade.php`, `ClientesController.php`, `config/castelli.php` · **Tamaño:** S
 
 ---
 
 ## Punto de control 4
-- [ ] El Director ve cobranza y resultado de cada empresa y del grupo, y baja a las obras de una empresa en 1 clic
-- [ ] `php artisan test` en verde y build limpio
+- [x] El Director ve cobranza y resultado de cada empresa y del grupo, y baja a las obras de una empresa en 1 clic
+- [x] `php artisan test` en verde y build limpio
 - [ ] Revisión contigo
 
