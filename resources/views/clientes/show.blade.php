@@ -66,7 +66,7 @@
                             <td class="px-3 py-2 text-right {{ $pendiente > 0.5 ? 'font-semibold' : '' }}">
                                 @dinero($pendiente)
                                 @if ($pendiente > 0.5)
-                                    <span class="block text-xs font-normal text-stone-600">{{ (int) $m->fecha->diffInDays($corte) }} días</span>
+                                    <span class="block text-xs font-normal text-stone-600">{{ $dias = (int) $m->fecha->diffInDays($corte) }} {{ $dias === 1 ? 'día' : 'días' }} desde factura</span>
                                 @endif
                             </td>
                         </tr>

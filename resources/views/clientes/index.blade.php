@@ -45,7 +45,7 @@
                                 @if ($r['dias_pendiente'] === null)
                                     Sin pendientes
                                 @else
-                                    {{ $r['dias_pendiente'] }} {{ $r['dias_pendiente'] === 1 ? 'día' : 'días' }}
+                                    {{ $r['dias_pendiente'] }} {{ $r['dias_pendiente'] === 1 ? 'día' : 'días' }} desde factura
                                 @endif
                             </td>
                         </tr>

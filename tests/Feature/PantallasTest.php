@@ -54,9 +54,9 @@ it('lista los clientes con saldos como la hoja Clientes del Excel', function () 
     cargarEjemplo();
 
     $this->get(route('clientes.index'))->assertOk()
-        ->assertSeeInOrder(['Desarrollos Lomas Verdes', '$29,963,264', '$28,044,856', '$1,918,408', '94%', '2 días'])
-        ->assertSeeInOrder(['Familia Ortega Ruiz', '$6,937,728', '$3,468,864', '$3,468,864', '50%', '56 días'])
-        ->assertSeeInOrder(['Inmobiliaria Bosques del Valle', '$29,449,500', '$26,965,940', '$2,483,560', '92%', '33 días'])
+        ->assertSeeInOrder(['Desarrollos Lomas Verdes', '$29,963,264', '$28,044,856', '$1,918,408', '94%', '2 días desde factura'])
+        ->assertSeeInOrder(['Familia Ortega Ruiz', '$6,937,728', '$3,468,864', '$3,468,864', '50%', '56 días desde factura'])
+        ->assertSeeInOrder(['Inmobiliaria Bosques del Valle', '$29,449,500', '$26,965,940', '$2,483,560', '92%', '33 días desde factura'])
         ->assertSee('saldos al 30/11/2026');
 });
 
@@ -67,6 +67,6 @@ it('muestra el estado de cuenta con la nota de crédito restando al saldo', func
     $this->get(route('clientes.show', $cliente))->assertOk()
         ->assertSeeInOrder(['Distribuidora Castelli, S.A. de C.V.', 'DCA100713MS6', 'Estado de cuenta', 'Al 30/11/2026'])
         ->assertSeeInOrder(['NC-01001', 'Bonificación por retraso', '−$120,000', '−$19,200', '−$139,200'])
-        ->assertSeeInOrder(['F-01016', '$1,311,380', '—', '$0', '$1,311,380', '2 días'])
+        ->assertSeeInOrder(['F-01016', '$1,311,380', '—', '$0', '$1,311,380', '2 días desde factura'])
         ->assertSeeInOrder(['Totales', '$29,449,500', '$26,965,940', '$2,483,560']);
 });
