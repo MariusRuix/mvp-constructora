@@ -40,3 +40,15 @@ it('oculta el aviso de datos de ejemplo solo en /plan', function () {
     $this->get('/plan')->assertOk()->assertDontSee('Datos de ejemplo.');
     $this->get('/')->assertOk()->assertSee('Datos de ejemplo.');
 });
+
+it('muestra Alcance en el menú solo con la bandera encendida', function () {
+    $this->get('/')->assertSee('href="'.route('alcance').'"', false);
+
+    config(['castelli.mostrar_plan' => false]);
+    $this->get('/')->assertDontSee('href="'.route('alcance').'"', false);
+    $this->get('/alcance')->assertNotFound();
+});
+
+it('oculta el aviso de datos de ejemplo en /alcance', function () {
+    $this->get('/alcance')->assertOk()->assertDontSee('Datos de ejemplo.');
+});

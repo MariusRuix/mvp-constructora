@@ -26,6 +26,7 @@
         ['Operación', 'Autorizaciones que frenan la obra', 'Operación ágil y alertas por excepción'],
         ['Plataforma', 'Dependencia de un ERP rígido y su costo', 'Plataforma y datos propios de Grupo Castelli'],
     ];
+    // Etapas 2A/2B y semanas: ver «Alcance por area - Grupo Castelli.md».
     // [id, pestaña, título, duración, alcance (incluida|previa|opcional|null), nota de alcance, detalle, entregable]
     $etapas = [
         ['hoy', 'Hoy', 'Hoy · Demo MVP', null, null, null,
@@ -36,9 +37,11 @@
             'Multi-empresa con datos reales (hoy ya existe con datos de ejemplo); importadores de Contalink, Neodata y AddControl.', '1–2 obras piloto validadas contra los reportes hechos a mano'],
         ['etapa-1b', 'Etapa 1B', 'Etapa 1B · Costos completos y conciliación', 'Semanas 5–8', 'incluida', null,
             'Salidas de SICAR, nómina IMSS/SUA por obra, intercompañía y alertas por excepción.', 'Todas las obras activas, meta ≥ 95 %'],
-        ['etapa-2', 'Etapa 2', 'Etapa 2 · Operación ligera de obra', '6–8 semanas', 'opcional', 'Según la decisión sobre AddControl',
-            'Captura simple tipo SICAR sin bloqueos, horas por colaborador y primeros KPIs.', null],
-        ['etapa-3', 'Etapa 3', 'Etapa 3 · Expansión', 'Mediano plazo', 'opcional', 'Se cotiza aparte',
+        ['etapa-2a', 'Etapa 2A', 'Etapa 2A · Control de obra', '6–9 semanas', 'opcional', 'Según la decisión sobre AddControl',
+            'Presupuesto, órdenes de cambio, contratos y estimaciones, facturas y solicitudes de pago, sin bloqueos.', null],
+        ['etapa-2b', 'Etapa 2B', 'Etapa 2B · Compras y campo', '6–11 semanas', 'opcional', 'Según la decisión sobre AddControl',
+            'Requisiciones y compras, almacén de obra, gastos por comprobar, sindicatos, presupuesto de oficina, horas y KPIs.', null],
+        ['etapa-3', 'Etapa 3', 'Etapa 3 · Expansión', '3–6 semanas', 'opcional', 'Se cotiza aparte',
             'GoHighLevel, maquinaria de Macforza, tareas de jefes de área y Parques Industriales.', null],
     ];
     $insignias = [
@@ -208,6 +211,9 @@
                     @endforeach
                 </ol>
             </div>
+            @if (Route::has('alcance'))
+                <p class="mt-6"><a href="{{ route('alcance') }}" class="inline-flex items-center gap-2 font-medium text-stone-900 underline underline-offset-4 hover:text-castelli-rojo">Ver el alcance completo por área<x-icono nombre="flecha" class="size-4 print:hidden" /></a></p>
+            @endif
         </section>
 
         {{-- 4. Checklist de la junta: casillas nativas, sin guardar estado. --}}

@@ -12,6 +12,7 @@
         @case('flecha-abajo') <path d="M8 3v9.5M4 8.5l4 4 4-4"/> @break
         @case('torre') <path d="M5 14V3h6v11M3 14h10M7 6h2M7 9h2"/> @break
         @case('pantalla') <rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/> @break
+        @case('mas') <path d="M8 3v10M3 8h10"/> @break
         @case('archivo') <path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/> @break
     @endswitch
 </svg>

@@ -166,11 +166,14 @@ it('explica en Origen de los datos la cobranza del resumen del grupo', function 
         ->assertSeeInOrder(['Facturado, cobrado y por cobrar del grupo', 'Calculado por la app', 'No se resta del resultado de las obras.']);
 });
 
-it('muestra el plan con las 6 etapas, el aviso de los 2 meses y los enlaces a la demo', function () {
+it('muestra el plan con las 7 etapas, el aviso de los 2 meses y los enlaces a la demo', function () {
     $this->get(route('plan'))->assertOk()
         ->assertSeeInOrder(['Plan de implementación · Torre de Control Grupo Castelli', '8 semanas', '5 fuentes', '≥ 95 %', '0 bloqueos'])
         ->assertSeeInOrder(['Hoy · Demo MVP', 'Etapa 0 · Diagnóstico en sitio', 'Etapa 1A · Datos reales y vista ejecutiva',
-            'Etapa 1B · Costos completos y conciliación', 'Etapa 2 · Operación ligera de obra', 'Etapa 3 · Expansión'])
+            'Etapa 1B · Costos completos y conciliación', 'Etapa 2A · Control de obra', 'Etapa 2B · Compras y campo', 'Etapa 3 · Expansión'])
+        ->assertSeeInOrder(['6–9 semanas', '6–11 semanas', '3–6 semanas'])
+        ->assertSee('href="'.route('alcance').'"', false)
+        ->assertDontSee('6–8 semanas')
         ->assertSee('Qué cubre el plan de 2 meses:')
         ->assertSee('No incluye rehacer AddControl ni Parques Industriales.')
         ->assertSee('href="'.url('/').'"', false)
@@ -178,4 +181,20 @@ it('muestra el plan con las 6 etapas, el aviso de los 2 meses y los enlaces a la
         ->assertSee('href="'.url('/clientes').'"', false)
         ->assertSee('type="checkbox"', false)
         ->assertSeeInOrder(["Si el 7.01\u{00A0}% es la meta o un valor fijo de la plantilla", 'Supuesto por confirmar:', "7.01\u{00A0}% como meta del semáforo"]);
+});
+
+it('muestra el alcance por área con sus procesos, decisiones y etapas', function () {
+    $respuesta = $this->get(route('alcance'))->assertOk()
+        ->assertSeeInOrder(['Alcance del sistema por área · Grupo Castelli', '3 áreas', '26 procesos', '10 procesos', '29–43 semanas'])
+        ->assertSeeInOrder(['Comercial', 'Operativa (obra)', 'Soporte: cobranza y pagos', 'Parques Industriales'])
+        ->assertSeeInOrder(['Etapa 0 · Diagnóstico en sitio', 'Etapas 1A + 1B · Reportes reales', 'Etapa 2A · Control de obra',
+            'Etapa 2B · Compras y campo', 'Etapa 3 · Comercial y expansión', 'Parques Industriales'])
+        ->assertSee('1 se conserva · 1 se integra · 9 se construyen')
+        ->assertSee('21–30 semanas');
+
+    // Una insignia por proceso (7 / 3 / 16) más la de la leyenda.
+    $html = $respuesta->getContent();
+    expect(substr_count($html, 'Se conserva</span>'))->toBe(8)
+        ->and(substr_count($html, 'Se integra</span>'))->toBe(4)
+        ->and(substr_count($html, 'Se construye</span>'))->toBe(17);
 });
